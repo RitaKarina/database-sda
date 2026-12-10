@@ -49,8 +49,8 @@ class ExampleTest extends TestCase
         $this->assertDatabaseHas('embungs', [
             'nama_embung' => 'Embung Jereweh',
         ]);
-        $this->assertDatabaseHas('paket_pekerjaans', [
-            'nama_paket' => 'Rehabilitasi Jaringan Irigasi DI Batu Bulan',
+        $this->assertDatabaseHas('sub_kegiatans', [
+            'nama_sub_kegiatan' => 'Rehabilitasi Jaringan Irigasi DI Batu Bulan',
         ]);
     }
 }

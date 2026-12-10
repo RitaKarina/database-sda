@@ -5,7 +5,7 @@ namespace Database\Seeders;
 use App\Models\DaerahIrigasi;
 use App\Models\Embung;
 use App\Models\Kabupaten;
-use App\Models\PaketPekerjaan;
+use App\Models\SubKegiatan;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -47,14 +47,13 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        PaketPekerjaan::firstOrCreate(
-            ['nama_paket' => 'Rehabilitasi Jaringan Irigasi DI Batu Bulan'],
+        SubKegiatan::firstOrCreate(
+            ['nama_sub_kegiatan' => 'Rehabilitasi Jaringan Irigasi DI Batu Bulan'],
             [
                 'kabupaten_id' => $kab1->id,
                 'tahun_anggaran' => 2026,
                 'pagu_anggaran' => 2500000000,
                 'nilai_kontrak' => 2500000000,
-                'sumber_dana' => 'APBD',
                 'status_pekerjaan' => 'Berjalan',
             ]
         );

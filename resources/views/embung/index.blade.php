@@ -7,101 +7,136 @@
 @endsection
 
 @section('content')
-<div class="card shadow-sm border-0">
-    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-        <h6 class="m-0 fw-bold text-primary"><i class="fas fa-water me-2"></i> Daftar Embung & Tampungan Air</h6>
-        <a href="{{ route('embung.create') }}" class="btn btn-primary btn-sm">
-            <div class="d-flex gap-2">
-    <button onclick="window.print()" class="btn btn-outline-secondary btn-sm d-print-none">
-        <i class="fas fa-print me-1"></i> Cetak / PDF
-    </button>
-    <a href="{{ route('embung.create') }}" class="btn btn-primary btn-sm d-print-none">
-        <i class="fas fa-plus me-1"></i> Tambah Embung
-    </a>
-</div>
-            <i class="fas fa-plus me-1"></i> Tambah Embung
-        </a>
-    </div><!-- Form Filter & Pencarian -->
-<form action="{{ route('embung.index') }}" method="GET" class="row g-2 mb-4">
-    <div class="col-md-5">
-        <input type="text" name="search" class="form-control" placeholder="Cari nama embung..." value="{{ request('search') }}">
-    </div>
-    <div class="col-md-4">
-        <select name="kabupaten_id" class="form-select">
-    <option value="">-- Semua Kabupaten --</option>
-    @if(isset($kabupatens))
-        @foreach($kabupatens as $kab)
-            <option value="{{ $kab }}" {{ request('kabupaten_id') == $kab ? 'selected' : '' }}>
-                {{ $kab }}
-            </option>
-        @endforeach
+<div class="container-fluid py-4 embung-page">
+    <x-admin.page-header
+        title="Data Embung & Tampungan Air"
+        :print-url="route('embung.print-all', request()->only(['search', 'kabupaten_id']))"
+        :add-url="route('embung.create')"
+        add-label="Tambah Data"
+    />
+
+    @if (session('success'))
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            {{ session('success') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
     @endif
-</select>
-    </div>
-    <div class="col-md-3 d-flex gap-2">
-        <button type="submit" class="btn btn-primary w-100"><i class="fas fa-search me-1"></i> Cari</button>
-        <a href="{{ route('embung.index') }}" class="btn btn-outline-secondary" title="Reset Filter"><i class="fas fa-undo"></i></a>
-    </div>
-</form>
 
-    <div class="card-body">
-        @if(session('success'))
-            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                {{ session('success') }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-        @endif
+    <div class="card border-0 shadow-sm rounded-3">
+        <div class="card-body p-3 border-bottom d-print-none">
+            <form action="{{ route('embung.index') }}" method="GET" class="row g-2">
+                <div class="col-12 col-md-5">
+                    <label for="embung-search" class="visually-hidden">Cari nama embung</label>
+                    <input type="text" id="embung-search" name="search" class="form-control" placeholder="Cari nama embung..." value="{{ request('search') }}">
+                </div>
+                <div class="col-12 col-md-4">
+                    <label for="embung-kabupaten" class="visually-hidden">Filter kabupaten</label>
+                    <select id="embung-kabupaten" name="kabupaten_id" class="form-select">
+                        <option value="">-- Semua Kabupaten --</option>
+                        @foreach ($kabupatens as $kabupaten)
+                            <option value="{{ $kabupaten }}" {{ request('kabupaten_id') === $kabupaten ? 'selected' : '' }}>{{ $kabupaten }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-12 col-md-3">
+                    <label for="embung-status-fungsi" class="visually-hidden">Filter status fungsi</label>
+                    <select id="embung-status-fungsi" name="status_fungsi" class="form-select">
+                        <option value="">-- Semua Status Fungsi --</option>
+                        @foreach (['Aktif', 'Tidak Aktif'] as $statusFungsi)
+                            <option value="{{ $statusFungsi }}" @selected(request('status_fungsi') === $statusFungsi)>{{ $statusFungsi }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-12 col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary px-3 rounded-3 flex-grow-1">
+                        <i class="fas fa-search me-1"></i> Cari
+                    </button>
+                    <a href="{{ route('embung.index') }}" class="btn btn-outline-secondary px-3 rounded-3" title="Reset Filter" aria-label="Reset Filter">
+                        <i class="fas fa-undo"></i>
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
 
-        <div class="table-responsive">
-            <table class="table table-hover align-middle">
-                <thead class="table-light">
+    <x-admin.table-card>
+        <table class="table table-hover align-middle text-center mb-0 embung-table">
+                <thead class="bg-light align-middle">
                     <tr>
-                        <th width="5%">No</th>
-                        <th>Nama Embung</th>
-                        <th>Kabupaten</th>
-                        <th>Kecamatan / Desa</th>
-                        <th>Vol. Tampungan (m³)</th>
-                        <th>Kondisi</th>
-                        <th>Status</th>
-                        <th width="15%" class="text-center">Aksi</th>
+                        <th class="py-3">No</th>
+                        <th class="py-3">Nama Embung</th>
+                        <th class="py-3">Nama D.I</th>
+                        <th class="py-3">Kabupaten / Kecamatan</th>
+                        <th class="py-3">Volume Tampungan (m³)</th>
+                        <th class="py-3">Luas Layanan (Ha)</th>
+                        <th class="py-3">Panjang Saluran (m)</th>
+                        <th class="py-3">Kondisi</th>
+                        <th class="py-3">Status</th>
+                        <th class="py-3">Publikasi</th>
+                        <th class="py-3">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
-                    @forelse($embungs as $key => $item)
+                    @forelse ($embungs as $item)
                         <tr>
-                            <td>{{ $key + 1 }}</td>
-                            <td class="fw-semibold">{{ $item->nama_embung }}</td>
-                            <td>{{ $item->kabupaten->nama_kabupaten ?? '-' }}</td>
-                            <td>{{ $item->kecamatan }} {{ $item->desa ? '('.$item->desa.')' : '' }}</td>
-                            <td>{{ number_format($item->volume_tampungan, 0, ',', '.') }}</td>
+                            <td class="text-center">{{ $embungs->firstItem() + $loop->index }}</td>
                             <td>
-                                <span class="badge bg-{{ $item->kondisi == 'Baik' ? 'success' : ($item->kondisi == 'Rusak Ringan' ? 'warning' : 'danger') }}">
-                                    {{ $item->kondisi }}
-                                </span>
+                                <a href="{{ route('embung.show', $item) }}" class="text-primary text-decoration-none fw-semibold">
+                                    {{ $item->nama_embung }}
+                                </a>
                             </td>
+                            <td>{{ $item->daerahIrigasi?->nama_di ?? '-' }}</td>
                             <td>
-                                <span class="badge bg-{{ $item->status_fungsi == 'Aktif' ? 'info' : 'secondary' }}">
-                                    {{ $item->status_fungsi }}
+                                <div class="fw-normal">{{ $item->kabupaten ?: '-' }}</div>
+                                <div class="text-muted small">{{ $item->kecamatan ?: '-' }}{{ $item->desa ? ' / '.$item->desa : '' }}</div>
+                            </td>
+                            <td>{{ $item->volume_tampungan !== null ? number_format($item->volume_tampungan, 2, '.', ',') : '-' }}</td>
+                            <td>{{ $item->luas_layanan !== null ? number_format($item->luas_layanan, 2, '.', ',') : '-' }}</td>
+                            <td>{{ $item->panjang_saluran_m !== null ? number_format($item->panjang_saluran_m, 2, '.', ',') : '-' }}</td>
+                            <td class="text-center">
+                                <span class="badge rounded-pill {{ $item->kondisi === 'Baik' ? 'bg-success' : ($item->kondisi === 'Rusak Ringan' ? 'bg-warning text-dark' : 'bg-danger') }}">
+                                    {{ $item->kondisi ?? '-' }}
                                 </span>
                             </td>
                             <td class="text-center">
-                                <a href="{{ route('embung.show', $item->id) }}" class="btn btn-info btn-sm text-white" title="Detail"><i class="fas fa-eye"></i></a>
-                                <a href="{{ route('embung.edit', $item->id) }}" class="btn btn-warning btn-sm" title="Edit"><i class="fas fa-edit"></i></a>
-                                <form action="{{ route('embung.destroy', $item->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Yakin hapus data ini?')">
+                                <span class="badge rounded-pill {{ $item->status_fungsi === 'Aktif' ? 'bg-info text-dark' : 'bg-secondary' }}">
+                                    {{ $item->status_fungsi ?? '-' }}
+                                </span>
+                            </td>
+                            <td class="text-center">
+                                <span class="badge rounded-pill {{ $item->status_publikasi === 'publik' ? 'bg-success' : 'bg-secondary' }}">
+                                    {{ ucfirst($item->status_publikasi) }}
+                                </span>
+                            </td>
+                            <td class="text-center">
+                                <form method="POST" action="{{ route('admin.publication-status.update', ['module' => 'embung', 'record' => $item->id]) }}" class="mb-2">
                                     @csrf
-                                    @method('DELETE')
-                                    <button class="btn btn-danger btn-sm" title="Hapus"><i class="fas fa-trash"></i></button>
+                                    @method('PATCH')
+                                    <input type="hidden" name="status_publikasi" value="{{ $item->status_publikasi === 'publik' ? 'draft' : 'publik' }}">
+                                    <button type="submit" class="btn btn-sm {{ $item->status_publikasi === 'publik' ? 'btn-outline-secondary' : 'btn-outline-success' }}">
+                                        {{ $item->status_publikasi === 'publik' ? 'Sembunyikan' : 'Publikasikan' }}
+                                    </button>
                                 </form>
+                                <x-admin.action-group
+                                    :view-url="route('embung.show', $item)"
+                                    :edit-url="route('embung.edit', $item)"
+                                    :print-url="route('embung.print', $item)"
+                                    :delete-url="route('embung.destroy', $item)"
+                                    delete-confirm="Yakin hapus data ini?"
+                                />
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="text-center py-4 text-muted">Belum ada data embung.</td>
+                            <td colspan="11" class="text-center py-4 text-muted">Belum ada data embung.</td>
                         </tr>
                     @endforelse
                 </tbody>
-            </table>
-        </div>
+        </table>
+    </x-admin.table-card>
+
+    <div class="d-flex justify-content-end mt-3">
+        {{ $embungs->links() }}
     </div>
 </div>
 @endsection

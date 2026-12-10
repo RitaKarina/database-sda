@@ -33,6 +33,7 @@ class DaerahIrigasi extends Model
         'tahun_dokumen_perencanaan',
         'tahun_epaksi',
         'status_fungsi',
+        'status_publikasi',
         'kabupaten',
         'kecamatan',
         'kewenangan',
@@ -130,5 +131,28 @@ class DaerahIrigasi extends Model
     public function kelembagaans(): HasMany
     {
         return $this->hasMany(DaerahIrigasiKelembagaan::class);
+    }
+
+    public function iksiRiwayats(): HasMany
+    {
+        return $this->hasMany(IksiRiwayat::class)->orderBy('tahun');
+    }
+
+    public function riwayatIndeksPertanamans(): HasMany
+    {
+        return $this->hasMany(RiwayatIndeksPertanaman::class)->orderBy('tahun');
+    }
+
+    public function getIksiTerbaruAttribute(): ?float
+    {
+        $latestHistory = $this->relationLoaded('iksiRiwayats')
+            ? $this->iksiRiwayats->whereNotNull('nilai')->sortByDesc('tahun')->first()
+            : $this->iksiRiwayats()->reorder()->whereNotNull('nilai')->orderByDesc('tahun')->first();
+
+        if ($latestHistory !== null) {
+            return (float) $latestHistory->nilai;
+        }
+
+        return $this->iksi !== null ? (float) $this->iksi : null;
     }
 }

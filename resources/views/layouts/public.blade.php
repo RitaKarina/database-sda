@@ -75,12 +75,27 @@
         .btn-hero:hover { background: #f5fbf8; color: var(--sda-green); }
         .hero-chip { display: inline-flex; align-items: center; gap: .6rem; border: 1px solid rgb(255 255 255 / 20%); border-radius: 999px; padding: .7rem 1rem; background: rgb(255 255 255 / 7%); }
         .hero-visual { position: relative; width: min(100%, 320px); aspect-ratio: 1; display: grid; place-items: center; }
-        .water-orb { position: relative; display: grid; place-items: center; width: 180px; height: 180px; border-radius: 50%; background: linear-gradient(135deg, rgb(255 255 255 / 18%), rgb(255 255 255 / 5%)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 12%), 0 30px 40px rgb(0 0 0 / 12%); }
-        .water-orb i { font-size: 5rem; color: rgb(255 255 255 / 80%); }
         .hero-bubble { position: absolute; border-radius: 50%; background: rgb(255 255 255 / 8%); border: 1px solid rgb(255 255 255 / 10%); }
-        .hero-bubble:nth-child(2) { width: 76px; height: 76px; right: 1rem; top: 3rem; }
-        .hero-bubble:nth-child(3) { width: 48px; height: 48px; left: 2rem; bottom: 3rem; }
-        .hero-bubble:nth-child(4) { width: 62px; height: 62px; right: 3.5rem; bottom: 1rem; }
+        .hero-bubble:nth-child(1) { width: 76px; height: 76px; right: 1rem; top: 3rem; }
+        .hero-bubble:nth-child(2) { width: 48px; height: 48px; left: 2rem; bottom: 3rem; }
+        .hero-bubble:nth-child(3) { width: 62px; height: 62px; right: 3.5rem; bottom: 1rem; }
+        .public-home-hero {
+            background-color: #082d27;
+            background-image: linear-gradient(90deg, rgb(6 40 30 / 85%) 0%, rgb(6 40 30 / 58%) 48%, rgb(6 40 30 / 20%) 100%), url("{{ asset('images/hero-bg.jpg') }}");
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: cover;
+        }
+        @supports (background-image: image-set(url("hero-bg.webp") type("image/webp"))) {
+            .public-home-hero {
+                background-image: linear-gradient(90deg, rgb(6 40 30 / 85%) 0%, rgb(6 40 30 / 58%) 48%, rgb(6 40 30 / 20%) 100%), image-set(url("{{ asset('images/hero-bg.webp') }}") type("image/webp"), url("{{ asset('images/hero-bg.jpg') }}") type("image/jpeg"));
+            }
+        }
+        .public-home-hero::before {
+            background: radial-gradient(circle at 85% 20%, rgb(255 255 255 / 8%), transparent 22%), radial-gradient(circle at 15% 80%, rgb(255 255 255 / 4%), transparent 28%);
+        }
+        .public-home-hero::after { border-color: rgb(255 255 255 / 8%); }
+        .public-home-hero .hero-bubble { background: rgb(255 255 255 / 5%); border-color: rgb(255 255 255 / 7%); }
 
         .section-kicker { color: #3a826d; font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
         .section-head { max-width: 680px; margin: 0 auto 2rem; }
@@ -183,6 +198,23 @@
             transform: scale(1.04);
             box-shadow: 0 22px 38px rgba(10, 52, 41, 0.14);
         }
+        .bubble-item--module {
+            min-width: 0;
+        }
+        .bubble-item--module:hover,
+        .bubble-item--module.is-selected {
+            transform: none;
+        }
+        .bubble-item--module:disabled {
+            cursor: not-allowed;
+        }
+        .bubble-item--module.is-unavailable {
+            opacity: .56;
+            filter: grayscale(.35);
+        }
+        .bubble-item--module.is-status-error {
+            opacity: .7;
+        }
         .bubble-item--main {
             width: min(100%, 215px);
             background: linear-gradient(180deg, #fefefe 0%, #ecf9f4 100%);
@@ -256,11 +288,27 @@
             font-size: .72rem;
         }
         .bubble-item__value {
+            max-width: 100%;
             font-size: 1.1rem;
             font-weight: 800;
             color: var(--sda-green-dark);
-            line-height: 1;
+            line-height: 1.15;
             margin-top: .2rem;
+            overflow-wrap: anywhere;
+            white-space: normal;
+        }
+        .bubble-item__hint {
+            max-width: 100%;
+            margin-top: .25rem;
+            color: var(--sda-muted);
+            font-size: .56rem;
+            font-weight: 600;
+            line-height: 1.15;
+            overflow-wrap: anywhere;
+        }
+        .bubble-dashboard.is-opening .bubble-item--module.is-selected,
+        .bubble-dashboard.is-detail-active .bubble-item--module.is-selected {
+            transform: none;
         }
         .bubble-close {
             position: absolute;
@@ -365,7 +413,7 @@
 
         @media (max-width: 575.98px) {
             .brand-description { display: none; }
-            .public-nav { gap: .7rem; }
+            .public-nav { gap: .7rem; flex-wrap: wrap; justify-content: flex-end; }
             .public-nav a { font-size: .82rem; }
             .btn-sda,
             .btn-login-header { padding: .55rem .9rem; }
@@ -381,14 +429,25 @@
             .bubble-item {
                 width: min(100%, 124px);
             }
+            .bubble-item--module {
+                width: min(100%, 140px);
+                padding: .7rem;
+            }
             .bubble-item--main {
                 width: min(100%, 144px);
+            }
+            .bubble-item--module .bubble-item__icon {
+                width: 40px;
+                height: 40px;
             }
             .bubble-item__name {
                 font-size: .48rem;
             }
             .bubble-item__value {
-                font-size: .82rem;
+                font-size: .72rem;
+            }
+            .bubble-item__hint {
+                font-size: .48rem;
             }
             .bubble-detail-panel {
                 padding-top: 3rem;

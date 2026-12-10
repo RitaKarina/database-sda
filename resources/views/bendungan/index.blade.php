@@ -7,92 +7,134 @@
 @endsection
 
 @section('content')
-<div class="card shadow-sm border-0">
-    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-        <h6 class="m-0 fw-bold text-primary"><i class="fas fa-archway me-2"></i> Daftar Bendungan</h6>
-        <a href="{{ route('bendungan.create') }}" class="btn btn-primary btn-sm">
-            <i class="fas fa-plus me-1"></i> Tambah Bendungan
-        </a>
-    </div>
+<div class="container-fluid py-4 bendungan-page">
+    <x-admin.page-header
+        title="Data Bendungan"
+        :print-url="route('bendungan.print-all', request()->only(['search', 'kabupaten_id']))"
+        :add-url="route('bendungan.create')"
+    />
 
-    <div class="card-body">
-        @if(session('success'))
-            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                {{ session('success') }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-        @endif
-        <!-- Form Filter & Pencarian -->
-<form action="{{ route('bendungan.index') }}" method="GET" class="row g-2 mb-4">
-    <div class="col-md-5">
-        <input type="text" name="search" class="form-control" placeholder="Cari nama bendungan..." value="{{ request('search') }}">
-    </div>
-    <div class="col-md-4">
-        <select name="kabupaten_id" class="form-select">
-            <option value="">-- Semua Kabupaten --</option>
-            @foreach($kabupatens as $kab)
-                <option value="{{ $kab->id }}" {{ request('kabupaten_id') == $kab->id ? 'selected' : '' }}>
-                    {{ $kab->nama_kabupaten }}
-                </option>
-            @endforeach
-        </select>
-    </div>
-    <div class="col-md-3 d-flex gap-2">
-        <button type="submit" class="btn btn-primary w-100"><i class="fas fa-search me-1"></i> Cari</button>
-        <a href="{{ route('bendungan.index') }}" class="btn btn-outline-secondary" title="Reset Filter"><i class="fas fa-undo"></i></a>
-    </div>
-</form>
+    @if(session('success'))
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            {{ session('success') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    @endif
 
-        <div class="table-responsive">
-            <table class="table table-hover align-middle">
-                <thead class="table-light">
+    <x-admin.table-card>
+        <x-slot:header>
+            <form action="{{ route('bendungan.index') }}" method="GET" class="row g-2">
+                <div class="col-12 col-md-5">
+                    <label for="bendungan-search" class="visually-hidden">Cari nama bendungan</label>
+                    <input type="text" id="bendungan-search" name="search" class="form-control" placeholder="Cari nama bendungan..." value="{{ request('search') }}">
+                </div>
+                <div class="col-12 col-md-4">
+                    <label for="bendungan-kabupaten" class="visually-hidden">Filter kabupaten</label>
+                    <select id="bendungan-kabupaten" name="kabupaten_id" class="form-select">
+                        <option value="">-- Semua Kabupaten --</option>
+                        @foreach($kabupatens as $kabupaten)
+                            <option value="{{ $kabupaten->id }}" {{ request('kabupaten_id') == $kabupaten->id ? 'selected' : '' }}>
+                                {{ $kabupaten->nama_kabupaten }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-12 col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary px-3 rounded-3 flex-grow-1">
+                        <i class="fas fa-search me-1"></i> Cari
+                    </button>
+                    <a href="{{ route('bendungan.index') }}" class="btn btn-outline-secondary px-3 rounded-3" title="Reset Filter" aria-label="Reset Filter">
+                        <i class="fas fa-undo"></i>
+                    </a>
+                </div>
+            </form>
+        </x-slot:header>
+            <table class="table table-hover align-middle text-center mb-0 bendungan-table">
+                <thead class="bg-white text-center align-middle">
                     <tr>
-                        <th width="5%">No</th>
-                        <th>Nama Bendungan</th>
-                        <th>Kabupaten</th>
-                        <th>Kecamatan / Sungai</th>
-                        <th>Kapasitas (m³)</th>
-                        <th>Kondisi</th>
-                        <th>Status</th>
-                        <th width="15%" class="text-center">Aksi</th>
+                        <th width="50" class="py-3">No</th>
+                        <th class="py-3">Nama Bendungan</th>
+                        <th class="py-3">Kabupaten &amp; Kecamatan</th>
+                        <th class="py-3">DTA<br>(km²)</th>
+                        <th class="py-3">Luas Genangan<br>(Ha)</th>
+                        <th class="py-3">Volume Tampungan<br>(m³)</th>
+                        <th class="py-3">Kondisi</th>
+                        <th class="py-3">Status</th>
+                        <th class="py-3">Publikasi</th>
+                        <th width="140" class="py-3">Kelengkapan Data</th>
+                        <th width="140" class="py-3">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse($bendungans as $key => $item)
                         <tr>
-                            <td>{{ $key + 1 }}</td>
-                            <td class="fw-semibold">{{ $item->nama_bendungan }}</td>
-                            <td>{{ $item->kabupaten->nama_kabupaten ?? '-' }}</td>
-                            <td>{{ $item->kecamatan }} {{ $item->sungai ? '('.$item->sungai.')' : '' }}</td>
-                            <td>{{ number_format($item->kapasitas_tampung, 0, ',', '.') }}</td>
+                            <td class="text-center">{{ $key + 1 }}</td>
                             <td>
-                                <span class="badge bg-{{ $item->kondisi == 'Baik' ? 'success' : ($item->kondisi == 'Rusak Ringan' ? 'warning' : 'danger') }}">
-                                    {{ $item->kondisi }}
-                                </span>
+                                <a href="{{ route('bendungan.show', $item->id) }}" class="text-primary text-decoration-none fw-semibold">
+                                    {{ $item->nama_bendungan }}
+                                </a>
                             </td>
                             <td>
-                                <span class="badge bg-{{ $item->status_fungsi == 'Berfungsi' ? 'info' : 'secondary' }}">
-                                    {{ $item->status_fungsi }}
+                                <div class="fw-normal">{{ $item->kabupaten->nama_kabupaten ?? '-' }}</div>
+                                <div class="text-muted small">
+                                    {{ $item->kecamatan ?? '-' }}{{ $item->desa ? ' / '.$item->desa : '' }}
+                                    @if ($item->sungai)
+                                        <span class="d-block">Sungai: {{ $item->sungai }}</span>
+                                    @endif
+                                </div>
+                            </td>
+                            <td>{{ $item->luas_dta_km2 !== null ? number_format($item->luas_dta_km2, 2, '.', ',') : '-' }}</td>
+                            <td>{{ $item->luas_genangan_ha !== null ? number_format($item->luas_genangan_ha, 2, '.', ',') : '-' }}</td>
+                            <td>{{ $item->kapasitas_tampung !== null ? number_format($item->kapasitas_tampung, 2, '.', ',') : '-' }}</td>
+                            <td class="text-center">
+                                <span class="badge rounded-pill {{ $item->kondisi === 'Baik' ? 'bg-success' : ($item->kondisi === 'Rusak Ringan' ? 'bg-warning text-dark' : 'bg-danger') }}">
+                                    {{ $item->kondisi ?? '-' }}
                                 </span>
                             </td>
                             <td class="text-center">
-                                <a href="{{ route('bendungan.show', $item->id) }}" class="btn btn-info btn-sm text-white" title="Detail"><i class="fas fa-eye"></i></a>
-                                <a href="{{ route('bendungan.edit', $item->id) }}" class="btn btn-warning btn-sm" title="Edit"><i class="fas fa-edit"></i></a>
-                                <form action="{{ route('bendungan.destroy', $item->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Yakin hapus data ini?')">
+                                <span class="badge rounded-pill {{ $item->status_fungsi === 'Berfungsi' ? 'bg-info text-dark' : 'bg-secondary' }}">
+                                    {{ $item->status_fungsi ?? '-' }}
+                                </span>
+                            </td>
+                            <td class="text-center">
+                                <span class="badge rounded-pill {{ $item->status_publikasi === 'publik' ? 'bg-success' : 'bg-secondary' }}">
+                                    {{ ucfirst($item->status_publikasi) }}
+                                </span>
+                            </td>
+                            <td>
+                                <x-admin.completeness :value="$item->kelengkapan_data" />
+                            </td>
+                            <td class="text-center">
+                                <form method="POST" action="{{ route('admin.publication-status.update', ['module' => 'bendungan', 'record' => $item->id]) }}" class="mb-2">
                                     @csrf
-                                    @method('DELETE')
-                                    <button class="btn btn-danger btn-sm" title="Hapus"><i class="fas fa-trash"></i></button>
+                                    @method('PATCH')
+                                    <input type="hidden" name="status_publikasi" value="{{ $item->status_publikasi === 'publik' ? 'draft' : 'publik' }}">
+                                    <button type="submit" class="btn btn-sm {{ $item->status_publikasi === 'publik' ? 'btn-outline-secondary' : 'btn-outline-success' }}">
+                                        {{ $item->status_publikasi === 'publik' ? 'Sembunyikan' : 'Publikasikan' }}
+                                    </button>
                                 </form>
+                                <x-admin.action-group
+                                    :view-url="route('bendungan.show', $item->id)"
+                                    :edit-url="route('bendungan.edit', $item->id)"
+                                    :print-url="route('bendungan.print', $item->id)"
+                                    :delete-url="route('bendungan.destroy', $item->id)"
+                                    delete-confirm="Apakah Anda yakin ingin menghapus data ini?"
+                                />
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="text-center py-4 text-muted">Belum ada data bendungan.</td>
+                            <td colspan="11" class="text-center py-4 text-muted">Belum ada data bendungan.</td>
                         </tr>
                     @endforelse
                 </tbody>
             </table>
-        </div>
-    </div>
+    </x-admin.table-card>
 </div>
+
+<style>
+    .bendungan-page .bendungan-table {
+        min-width: 1200px;
+    }
+</style>
 @endsection

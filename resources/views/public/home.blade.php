@@ -4,10 +4,13 @@
 
 @section('navigation')
     <a class="d-none d-md-inline" href="#explore">Jelajahi</a>
+    <a href="{{ route('pengaduan-bencana.create') }}" class="btn btn-outline-danger rounded-pill px-3">
+        <i class="fa-solid fa-triangle-exclamation me-1" aria-hidden="true"></i>Pengaduan Bencana
+    </a>
 @endsection
 
 @section('content')
-    <section class="hero py-5 py-lg-6">
+    <section class="hero public-home-hero py-5 py-lg-6">
         <div class="container hero-content py-lg-4">
             <div class="row align-items-center gy-4">
                 <div class="col-lg-8">
@@ -29,9 +32,6 @@
                 </div>
                 <div class="col-lg-4 d-none d-lg-flex justify-content-center">
                     <div class="hero-visual" aria-hidden="true">
-                        <div class="water-orb">
-                            <i class="fa-solid fa-water"></i>
-                        </div>
                         <div class="hero-bubble"></div>
                         <div class="hero-bubble"></div>
                         <div class="hero-bubble"></div>
@@ -50,7 +50,7 @@
             </p>
         </div>
 
-        <div class="bubble-dashboard" aria-label="Menu informasi publik">
+        <div class="bubble-dashboard" aria-label="Menu informasi publik" data-status-url="{{ route('api.status-modul') }}">
             <div class="bubble-menu-view">
                 <div class="bubble-stage">
                     <button type="button" class="bubble-item bubble-item--left" data-target="irigasi" aria-label="Daerah Irigasi">
@@ -70,22 +70,25 @@
                         <span class="bubble-item__value">{{ number_format($totalEmbung, 0, ',', '.') }}</span>
                     </button>
 
-                    <button type="button" class="bubble-item bubble-item--lower-left bubble-item--alt" data-target="peta" aria-label="Peta Irigasi">
+                    <button type="button" class="bubble-item bubble-item--module bubble-item--lower-left bubble-item--alt" data-target="peta" data-module="peta" aria-label="Peta Irigasi" disabled aria-busy="true">
                         <span class="bubble-item__icon"><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i></span>
                         <span class="bubble-item__name">Peta Irigasi</span>
-                        <span class="bubble-item__value">Aktif</span>
+                        <span class="bubble-item__value" aria-live="polite">Memuat...</span>
+                        <span class="bubble-item__hint d-none"></span>
                     </button>
 
-                    <button type="button" class="bubble-item bubble-item--lower-center" data-target="teknis" aria-label="Data Teknis">
+                    <button type="button" class="bubble-item bubble-item--module bubble-item--lower-center" data-target="teknis" data-module="teknis" aria-label="Data Teknis" disabled aria-busy="true">
                         <span class="bubble-item__icon"><i class="fa-solid fa-file-lines" aria-hidden="true"></i></span>
                         <span class="bubble-item__name">Data Teknis</span>
-                        <span class="bubble-item__value">Tersedia</span>
+                        <span class="bubble-item__value" aria-live="polite">Memuat...</span>
+                        <span class="bubble-item__hint d-none"></span>
                     </button>
 
-                    <button type="button" class="bubble-item bubble-item--lower-right bubble-item--alt" data-target="lainnya" aria-label="Informasi Lainnya">
+                    <button type="button" class="bubble-item bubble-item--module bubble-item--lower-right bubble-item--alt" data-target="lainnya" data-module="lainnya" aria-label="Informasi Lainnya" disabled aria-busy="true">
                         <span class="bubble-item__icon"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></span>
                         <span class="bubble-item__name">Informasi Lainnya</span>
-                        <span class="bubble-item__value">Publik</span>
+                        <span class="bubble-item__value" aria-live="polite">Memuat...</span>
+                        <span class="bubble-item__hint d-none"></span>
                     </button>
                 </div>
             </div>
@@ -196,16 +199,49 @@
                         <span class="section-kicker">Peta irigasi</span>
                         <h3 class="h3 fw-bold mb-0">Peta Irigasi</h3>
                     </div>
-                    <div class="detail-info-card">
-                        <p class="text-secondary mb-3">
-                            Informasi spasial terkait jaringan irigasi yang diperbolehkan untuk publik tersedia sebagai bagian dari
-                            data yang diakses melalui sistem ini.
-                        </p>
-                        <div class="d-flex align-items-center gap-2 text-success fw-semibold">
-                            <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
-                            <span>Data publik sesuai izin akses</span>
+                    @if ($spatialDaerahIrigasi->isEmpty())
+                        <div class="empty-state p-4">
+                            <div>
+                                <i class="fa-regular fa-map fa-2x mb-3" aria-hidden="true"></i>
+                                <h3 class="h5">Data spasial belum tersedia</h3>
+                                <p class="text-secondary mb-0">Data akan ditampilkan setelah koordinat atau file peta dipublikasikan.</p>
+                            </div>
                         </div>
-                    </div>
+                    @else
+                        <div class="detail-table-wrap">
+                            <table class="table table-modern align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Nama Daerah Irigasi</th>
+                                        <th scope="col">Koordinat</th>
+                                        <th scope="col">File peta</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach ($spatialDaerahIrigasi as $spatialData)
+                                        <tr>
+                                            <th scope="row" class="fw-semibold">{{ $spatialData['name'] }}</th>
+                                            <td>
+                                                @if ($spatialData['latitude'] !== null && $spatialData['longitude'] !== null)
+                                                    {{ number_format((float) $spatialData['latitude'], 7, '.', '') }},
+                                                    {{ number_format((float) $spatialData['longitude'], 7, '.', '') }}
+                                                @else
+                                                    <span class="text-secondary">Belum tersedia</span>
+                                                @endif
+                                            </td>
+                                            <td>
+                                                @if ($spatialData['map_url'] !== null)
+                                                    <a href="{{ $spatialData['map_url'] }}" target="_blank" rel="noopener">Buka file peta</a>
+                                                @else
+                                                    <span class="text-secondary">File peta belum diunggah</span>
+                                                @endif
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    @endif
                 </div>
 
                 <div class="bubble-detail-panel" data-panel="teknis">
@@ -229,11 +265,15 @@
                         <p class="text-secondary mb-0">
                             Informasi pendukung yang relevan dan diizinkan untuk umum disajikan dalam bentuk ringkasan dan detail yang tetap terhubung dengan data sumber daya air yang akurat.
                         </p>
+                        <a href="{{ route('public.status-pengaduan') }}" class="btn btn-outline-primary mt-3">
+                            <i class="fa-solid fa-clipboard-check me-1" aria-hidden="true"></i>Status Pengaduan Bencana
+                        </a>
                     </div>
                 </div>
             </div>
         </div>
     </section>
+
 
 @endsection
 
@@ -246,6 +286,67 @@
             const closeButton = document.querySelector('.bubble-close');
             const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             let transitionTimer;
+
+            async function loadModuleStatuses() {
+                const statusCards = document.querySelectorAll('.bubble-item--module');
+
+                if (!dashboard || statusCards.length === 0) {
+                    return;
+                }
+
+                try {
+                    const response = await fetch(dashboard.dataset.statusUrl, {
+                        headers: {
+                            Accept: 'application/json',
+                        },
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`Permintaan status modul gagal (${response.status}).`);
+                    }
+
+                    const payload = await response.json();
+                    const updates = Array.from(statusCards).map(function (item) {
+                        const status = payload.modules?.[item.dataset.module];
+                        const value = item.querySelector('.bubble-item__value');
+                        const hint = item.querySelector('.bubble-item__hint');
+
+                        if (!status || typeof status.available !== 'boolean' || typeof status.label !== 'string' || !value || !hint) {
+                            throw new Error('Format data status modul tidak valid.');
+                        }
+
+                        return { item: item, status: status, value: value, hint: hint };
+                    });
+
+                    updates.forEach(function (update) {
+                        update.value.textContent = update.status.label;
+                        update.hint.textContent = update.status.available ? '' : 'Data sedang disiapkan';
+                        update.hint.classList.toggle('d-none', update.status.available);
+                        update.item.disabled = !update.status.available;
+                        update.item.classList.toggle('is-unavailable', !update.status.available);
+                        update.item.setAttribute('aria-disabled', update.status.available ? 'false' : 'true');
+                        update.item.setAttribute('aria-busy', 'false');
+                    });
+                } catch (error) {
+                    console.error('Gagal memuat status modul.', error);
+                    statusCards.forEach(function (item) {
+                        const value = item.querySelector('.bubble-item__value');
+                        const hint = item.querySelector('.bubble-item__hint');
+
+                        if (value && hint) {
+                            value.textContent = 'Gagal dimuat';
+                            hint.textContent = 'Muat ulang halaman untuk mencoba lagi';
+                            hint.classList.remove('d-none');
+                        }
+
+                        item.disabled = true;
+                        item.classList.remove('is-unavailable');
+                        item.classList.add('is-status-error');
+                        item.setAttribute('aria-disabled', 'true');
+                        item.setAttribute('aria-busy', 'false');
+                    });
+                }
+            }
 
             function setActivePanel(target, animate) {
                 if (!dashboard || !target) return;
@@ -308,6 +409,8 @@
             if (closeButton) {
                 closeButton.addEventListener('click', resetDashboard);
             }
+
+            loadModuleStatuses();
 
             const requestedPanel = new URLSearchParams(window.location.search).get('public_panel');
             if (requestedPanel && Array.from(detailPanels).some(function (panel) {

@@ -2,20 +2,11 @@
 
 @section('content')
 <div class="container-fluid py-4">
-    <!-- FontAwesome CDN untuk Icon Aksi -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2 class="fw-bold m-0">Data Daerah Irigasi</h2>
-        <div class="d-flex gap-2">
-            <a href="{{ route('daerah-irigasi.print-all') }}" target="_blank" class="btn btn-outline-dark px-3 rounded-3">
-                <i class="fas fa-print me-1"></i> Cetak Semua
-            </a>
-            <a href="{{ route('daerah-irigasi.create') }}" class="btn btn-primary px-3 rounded-3">
-                + Tambah Data
-            </a>
-        </div>
-    </div>
+    <x-admin.page-header
+        title="Data Daerah Irigasi"
+        :print-url="route('daerah-irigasi.print-all')"
+        :add-url="route('daerah-irigasi.create')"
+    />
 
     @if (session('success'))
         <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -24,9 +15,7 @@
         </div>
     @endif
 
-    <div class="card border-0 shadow-sm rounded-3">
-        <div class="card-body p-0">
-            <div class="table-responsive">
+    <x-admin.table-card>
                 <table class="table table-hover align-middle mb-0">
                     <thead class="bg-light text-center align-middle">
                         <tr>
@@ -40,6 +29,7 @@
                             <th class="py-3">Nilai IKSI</th>
                             <th class="py-3">Thn Dok. Perencanaan</th>
                             <th width="140" class="py-3">Kelengkapan Data</th>
+                            <th class="py-3">Publikasi</th>
                             <th width="140" class="py-3">Aksi</th>
                         </tr>
                     </thead>
@@ -76,13 +66,13 @@
 
                                 <!-- Luas area -->
                                 <td class="text-center">
-                                    {{ $item->luas_baku_permen_14 !== null ? number_format($item->luas_baku_permen_14, 2) : '-' }}
+                                    {{ $item->luas_baku_permen_14 !== null ? number_format($item->luas_baku_permen_14, 2, '.', ',') : '-' }}
                                 </td>
                                 <td class="text-center">
-                                    {{ $item->luas_fungsional_irigasi_teknis !== null ? number_format($item->luas_fungsional_irigasi_teknis, 2) : '-' }}
+                                    {{ $item->luas_fungsional_irigasi_teknis !== null ? number_format($item->luas_fungsional_irigasi_teknis, 2, '.', ',') : '-' }}
                                 </td>
                                 <td class="text-center">
-                                    {{ $item->luas_fungsional_irigasi_non_teknis !== null ? number_format($item->luas_fungsional_irigasi_non_teknis, 2) : '-' }}
+                                    {{ $item->luas_fungsional_irigasi_non_teknis !== null ? number_format($item->luas_fungsional_irigasi_non_teknis, 2, '.', ',') : '-' }}
                                 </td>
 
                                 <!-- IP (%) -->
@@ -92,7 +82,7 @@
 
                                 <!-- Nilai IKSI -->
                                 <td class="text-center">
-                                    {{ $item->iksi ?? '-' }}
+                                    {{ $item->iksi_terbaru !== null ? number_format($item->iksi_terbaru, 2, '.', ',') : '-' }}
                                 </td>
 
                                 <!-- Thn Dok. Perencanaan -->
@@ -102,67 +92,42 @@
 
                                 <!-- Kelengkapan Data + Progress Bar -->
                                 <td>
-                                    <div class="small fw-bold mb-1">{{ $item->kelengkapan_data }}%</div>
-                                    <div class="progress" style="height: 6px;">
-                                        <div class="progress-bar {{ $item->kelengkapan_data < 50 ? 'bg-danger' : ($item->kelengkapan_data < 80 ? 'bg-warning' : 'bg-success') }}" 
-                                             role="progressbar" 
-                                             style="width: {{ $item->kelengkapan_data }}%;" 
-                                             aria-valuenow="{{ $item->kelengkapan_data }}" 
-                                             aria-valuemin="0" 
-                                             aria-valuemax="100">
-                                        </div>
-                                    </div>
+                                    <x-admin.completeness :value="$item->kelengkapan_data" />
+                                </td>
+
+                                <td class="text-center">
+                                    <span class="badge rounded-pill {{ $item->status_publikasi === 'publik' ? 'bg-success' : 'bg-secondary' }}">
+                                        {{ ucfirst($item->status_publikasi) }}
+                                    </span>
                                 </td>
 
                                 <!-- Fitur Aksi (Lihat, Edit, Print, Sampah) -->
                                 <td class="text-center">
-                                    <div class="btn-group btn-group-sm" role="group" aria-label="Aksi">
-                                        <!-- 1. Melihat (Mata) -->
-                                        <a href="{{ route('daerah-irigasi.show', $item->id) }}" 
-                                           class="btn btn-outline-secondary btn-sm" 
-                                           title="Lihat Detail">
-                                            <i class="fas fa-eye text-info"></i>
-                                        </a>
-
-                                        <!-- 2. Edit (Pensil) -->
-                                        <a href="{{ route('daerah-irigasi.edit', $item->id) }}" 
-                                           class="btn btn-outline-secondary btn-sm" 
-                                           title="Edit Data">
-                                            <i class="fas fa-edit text-secondary"></i>
-                                        </a>
-
-                                        <!-- 3. Print PDF (Printer) -->
-                                        <a href="{{ route('daerah-irigasi.print', $item->id) }}" 
-                                           target="_blank" 
-                                           class="btn btn-outline-secondary btn-sm" 
-                                           title="Cetak PDF">
-                                            <i class="fas fa-print text-dark"></i>
-                                        </a>
-
-                                        <!-- 4. Sampah / Hapus (Tempat Sampah) -->
-                                        <form action="{{ route('daerah-irigasi.destroy', $item->id) }}" 
-                                              method="POST" 
-                                              class="d-inline" 
-                                              onsubmit="return confirm('Apakah Anda yakin ingin menghapus data ini?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-outline-secondary btn-sm" title="Hapus Data">
-                                                <i class="fas fa-trash text-danger"></i>
-                                            </button>
-                                        </form>
-                                    </div>
+                                    <form method="POST" action="{{ route('admin.publication-status.update', ['module' => 'daerah-irigasi', 'record' => $item->id]) }}" class="mb-2">
+                                        @csrf
+                                        @method('PATCH')
+                                        <input type="hidden" name="status_publikasi" value="{{ $item->status_publikasi === 'publik' ? 'draft' : 'publik' }}">
+                                        <button type="submit" class="btn btn-sm {{ $item->status_publikasi === 'publik' ? 'btn-outline-secondary' : 'btn-outline-success' }}">
+                                            {{ $item->status_publikasi === 'publik' ? 'Sembunyikan' : 'Publikasikan' }}
+                                        </button>
+                                    </form>
+                                    <x-admin.action-group
+                                        :view-url="route('daerah-irigasi.show', $item->id)"
+                                        :edit-url="route('daerah-irigasi.edit', $item->id)"
+                                        :print-url="route('daerah-irigasi.print', $item->id)"
+                                        :delete-url="route('daerah-irigasi.destroy', $item->id)"
+                                        delete-confirm="Apakah Anda yakin ingin menghapus data ini?"
+                                    />
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="11" class="text-center py-4 text-muted">Belum ada data daerah irigasi.</td>
+                                <td colspan="12" class="text-center py-4 text-muted">Belum ada data daerah irigasi.</td>
                             </tr>
                         @endforelse
                     </tbody>
                 </table>
-            </div>
-        </div>
-    </div>
+    </x-admin.table-card>
 
     <div class="d-flex justify-content-end mt-3">
         {{ $daerahIrigasi->links() }}

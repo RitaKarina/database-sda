@@ -18,7 +18,7 @@ class DaerahIrigasiController extends Controller
 {
     public function index(Request $request)
     {
-        $query = DaerahIrigasi::with('kelembagaans');
+        $query = DaerahIrigasi::with(['kelembagaans', 'iksiRiwayats', 'riwayatIndeksPertanamans']);
 
         if ($request->filled('search')) {
             $query->where('nama_di', 'like', '%'.$request->search.'%');
@@ -41,6 +41,7 @@ class DaerahIrigasiController extends Controller
         $this->normalizeAreaDecimalInputs($request);
         $selectedKabupaten = $request->input('kabupaten', []);
         $selectedKabupaten = is_array($selectedKabupaten) ? $selectedKabupaten : [];
+        $allowedIksiYears = implode(',', range(2019, 2035));
 
         $validated = $request->validate([
             'nama_di' => 'required|string|max:255',
@@ -57,6 +58,12 @@ class DaerahIrigasiController extends Controller
             'sumber_dana_penanganan' => 'nullable|string|max:255',
             'ip' => 'nullable|numeric',
             'iksi' => 'nullable|numeric',
+            'iksi_riwayat' => 'nullable|array:'.$allowedIksiYears,
+            'iksi_riwayat.*' => 'nullable|numeric|between:0,100',
+            'ip_riwayat' => 'nullable|array',
+            'ip_riwayat.*' => 'nullable|numeric|between:0,400',
+            'ip_riwayat' => 'nullable|array',
+            'ip_riwayat.*' => 'nullable|numeric|between:0,400',
             'tahun_dokumen_perencanaan' => 'nullable|string|max:255',
             'tahun_epaksi' => 'nullable|string|max:255',
             'status_fungsi' => 'nullable|string|max:255',
@@ -119,10 +126,17 @@ class DaerahIrigasiController extends Controller
             'skema_ruas' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:10240',
             'latitude' => 'nullable|numeric',
             'longitude' => 'nullable|numeric',
+        ], [], [
+            'nama_pengamat' => 'nama organisasi',
+            'iksi_riwayat.*' => 'nilai IKSI per tahun',
         ]);
 
         $validated['kabupaten'] = $request->input('kabupaten', []);
         $validated['kecamatan'] = $request->input('kecamatan', []);
+        $iksiRiwayat = $validated['iksi_riwayat'] ?? [];
+        unset($validated['iksi_riwayat']);
+        $ipRiwayat = $validated['ip_riwayat'] ?? [];
+        unset($validated['ip_riwayat']);
         $kelembagaan = $this->normalizeKelembagaan($validated['kelembagaan'] ?? []);
         unset($validated['kelembagaan']);
 
@@ -147,9 +161,11 @@ class DaerahIrigasiController extends Controller
                 );
             }
 
-            $daerahIrigasi = DB::transaction(function () use ($validated, $kelembagaan): DaerahIrigasi {
+            $daerahIrigasi = DB::transaction(function () use ($validated, $kelembagaan, $iksiRiwayat, $ipRiwayat): DaerahIrigasi {
                 $daerahIrigasi = DaerahIrigasi::create($validated);
                 $daerahIrigasi->kelembagaans()->createMany($kelembagaan);
+                $this->syncIksiRiwayat($daerahIrigasi, $iksiRiwayat);
+                $this->syncIpRiwayat($daerahIrigasi, $ipRiwayat);
 
                 return $daerahIrigasi;
             });
@@ -164,14 +180,14 @@ class DaerahIrigasiController extends Controller
 
     public function show($id)
     {
-        $di = DaerahIrigasi::with('kelembagaans')->findOrFail($id);
+        $di = DaerahIrigasi::with(['kelembagaans', 'iksiRiwayats', 'riwayatIndeksPertanamans'])->findOrFail($id);
 
         return view('daerah-irigasi.show', compact('di'));
     }
 
     public function edit($id)
     {
-        $di = DaerahIrigasi::with('kelembagaans')->findOrFail($id);
+        $di = DaerahIrigasi::with(['kelembagaans', 'iksiRiwayats', 'riwayatIndeksPertanamans'])->findOrFail($id);
         $wilayahNtb = $this->wilayahNtb();
 
         return view('daerah-irigasi.edit', compact('di', 'wilayahNtb'));
@@ -183,6 +199,7 @@ class DaerahIrigasiController extends Controller
         $di = DaerahIrigasi::findOrFail($id);
         $selectedKabupaten = $request->input('kabupaten', []);
         $selectedKabupaten = is_array($selectedKabupaten) ? $selectedKabupaten : [];
+        $allowedIksiYears = implode(',', range(2019, 2035));
 
         $validated = $request->validate([
             'nama_di' => 'required|string|max:255',
@@ -199,6 +216,8 @@ class DaerahIrigasiController extends Controller
             'sumber_dana_penanganan' => 'nullable|string|max:255',
             'ip' => 'nullable|numeric',
             'iksi' => 'nullable|numeric',
+            'iksi_riwayat' => 'nullable|array:'.$allowedIksiYears,
+            'iksi_riwayat.*' => 'nullable|numeric|between:0,100',
             'tahun_dokumen_perencanaan' => 'nullable|string|max:255',
             'tahun_epaksi' => 'nullable|string|max:255',
             'status_fungsi' => 'nullable|string|max:255',
@@ -261,10 +280,19 @@ class DaerahIrigasiController extends Controller
             'skema_ruas' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:10240',
             'latitude' => 'nullable|numeric',
             'longitude' => 'nullable|numeric',
+        ], [], [
+            'nama_pengamat' => 'nama organisasi',
+            'iksi_riwayat.*' => 'nilai IKSI per tahun',
         ]);
 
         $validated['kabupaten'] = $request->input('kabupaten', []);
         $validated['kecamatan'] = $request->input('kecamatan', []);
+        $iksiRiwayat = $validated['iksi_riwayat'] ?? [];
+        $shouldSyncIksiRiwayat = $request->exists('iksi_riwayat');
+        unset($validated['iksi_riwayat']);
+        $ipRiwayat = $validated['ip_riwayat'] ?? [];
+        $shouldSyncIpRiwayat = $request->exists('ip_riwayat');
+        unset($validated['ip_riwayat']);
         $kelembagaan = $this->normalizeKelembagaan($validated['kelembagaan'] ?? []);
         unset($validated['kelembagaan']);
 
@@ -294,12 +322,18 @@ class DaerahIrigasiController extends Controller
                 );
             }
 
-            DB::transaction(function () use ($di, $validated, $kelembagaan): void {
+            DB::transaction(function () use ($di, $validated, $kelembagaan, $iksiRiwayat, $shouldSyncIksiRiwayat, $ipRiwayat, $shouldSyncIpRiwayat): void {
                 $di->update($validated);
                 $di->kelembagaans()
                     ->whereIn('jenis_kelembagaan', ['IP3A', 'GP3A', 'P3A'])
                     ->delete();
                 $di->kelembagaans()->createMany($kelembagaan);
+                if ($shouldSyncIksiRiwayat) {
+                    $this->syncIksiRiwayat($di, $iksiRiwayat);
+                }
+                if ($shouldSyncIpRiwayat) {
+                    $this->syncIpRiwayat($di, $ipRiwayat);
+                }
             });
         } catch (Throwable $exception) {
             Storage::disk('public')->delete($uploadedPaths);
@@ -325,28 +359,28 @@ class DaerahIrigasiController extends Controller
 
     public function print($id)
     {
-        $daerahIrigasi = collect([DaerahIrigasi::with('kelembagaans')->findOrFail($id)]);
+        $daerahIrigasi = collect([DaerahIrigasi::with(['kelembagaans', 'iksiRiwayats', 'riwayatIndeksPertanamans'])->findOrFail($id)]);
 
         return view('daerah-irigasi.print', compact('daerahIrigasi'));
     }
 
     public function printAll()
     {
-        $daerahIrigasi = DaerahIrigasi::with('kelembagaans')->orderBy('nama_di')->get();
+        $daerahIrigasi = DaerahIrigasi::with(['kelembagaans', 'iksiRiwayats', 'riwayatIndeksPertanamans'])->orderBy('nama_di')->get();
 
         return view('daerah-irigasi.print', compact('daerahIrigasi'));
     }
 
     public function export($id)
     {
-        $daerahIrigasi = collect([DaerahIrigasi::with('kelembagaans')->findOrFail($id)]);
+        $daerahIrigasi = collect([DaerahIrigasi::with(['kelembagaans', 'iksiRiwayats', 'riwayatIndeksPertanamans'])->findOrFail($id)]);
 
         return view('daerah-irigasi.export_pdf', compact('daerahIrigasi'));
     }
 
     public function exportAll()
     {
-        $daerahIrigasi = DaerahIrigasi::with('kelembagaans')->orderBy('nama_di')->get();
+        $daerahIrigasi = DaerahIrigasi::with(['kelembagaans', 'iksiRiwayats', 'riwayatIndeksPertanamans'])->orderBy('nama_di')->get();
 
         return view('daerah-irigasi.export_pdf', compact('daerahIrigasi'));
     }
@@ -358,6 +392,38 @@ class DaerahIrigasiController extends Controller
         }
 
         return $tersedia >= $kebutuhan ? 'Sudah Terpenuhi' : 'Belum Terpenuhi';
+    }
+
+    private function syncIksiRiwayat(DaerahIrigasi $daerahIrigasi, array $rows): void
+    {
+        $daerahIrigasi->iksiRiwayats()->delete();
+
+        foreach ($rows as $year => $value) {
+            if ($value === null || $value === '') {
+                continue;
+            }
+
+            $daerahIrigasi->iksiRiwayats()->create([
+                'tahun' => (int) $year,
+                'nilai' => $value,
+            ]);
+        }
+    }
+
+    private function syncIpRiwayat(DaerahIrigasi $daerahIrigasi, array $rows): void
+    {
+        $daerahIrigasi->riwayatIndeksPertanamans()->delete();
+
+        foreach ($rows as $year => $value) {
+            if ($value === null || $value === '') {
+                continue;
+            }
+
+            $daerahIrigasi->riwayatIndeksPertanamans()->create([
+                'tahun' => (int) $year,
+                'nilai_ip' => $value,
+            ]);
+        }
     }
 
     private function normalizeAreaDecimalInputs(Request $request): void

@@ -14,7 +14,7 @@
             'luas_fungsional_irigasi_teknis' => 'Luas Fungsional Irigasi Teknis (Ha)',
             'luas_fungsional_irigasi_non_teknis' => 'Luas Fungsional Irigasi Non Teknis (Ha)',
             'ip' => 'Indeks Pertanaman (IP)',
-            'iksi' => 'IKSI',
+            'iksi_terbaru' => 'IKSI Terbaru',
             'tahun_dokumen_perencanaan' => 'Tahun Dokumen Perencanaan',
             'tahun_epaksi' => 'Tahun e-PAKSI',
             'status_fungsi' => 'Riwayat Penanganan (Tahun)',
@@ -29,7 +29,7 @@
             'longitude' => 'Longitude',
         ],
         'Organisasi Personalia' => [
-            'nama_pengamat' => 'Nama Pengamat',
+            'nama_pengamat' => 'Nama Organisasi',
             'pengamat' => 'Pengamat',
             'pengamat_pengairan' => 'Pengamat Pengairan',
             'juru_pengairan' => 'Juru Pengairan',
@@ -92,6 +92,28 @@
             </tbody>
         </table>
     @endforeach
+
+    <h3 class="section-title">Riwayat IKSI Tahunan</h3>
+    @if ($item->iksiRiwayats->isNotEmpty())
+        <div class="iksi-report-chart">
+            @include('daerah-irigasi.partials.iksi-chart', [
+                'iksiValues' => $item->iksiRiwayats->pluck('nilai', 'tahun')->all(),
+                'chartId' => 'iksi-report-chart-'.$item->id,
+            ])
+        </div>
+        <table class="report-table">
+            <thead>
+                <tr><th>Tahun</th><th>IKSI (%)</th></tr>
+            </thead>
+            <tbody>
+                @foreach ($item->iksiRiwayats as $history)
+                    <tr><td>{{ $history->tahun }}</td><td>{{ number_format($history->nilai, 2) }}</td></tr>
+                @endforeach
+            </tbody>
+        </table>
+    @else
+        <p>-</p>
+    @endif
 
     <h3 class="section-title">Kelembagaan dan Ruas Kewenangan</h3>
     @if ($item->kelembagaans->isNotEmpty())

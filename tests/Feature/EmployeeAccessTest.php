@@ -23,12 +23,14 @@ class EmployeeAccessTest extends TestCase
             'kewenangan' => 'Provinsi',
             'status_fungsi' => 'Aktif',
             'nama_pengamat' => 'Informasi Internal',
+            'status_publikasi' => 'publik',
         ]);
         Embung::query()->create([
             'nama_embung' => 'Embung Uji Publik',
             'kabupaten' => 'Kabupaten Uji',
             'kecamatan' => 'Kecamatan Uji',
             'luas_genangan' => 4.5,
+            'status_publikasi' => 'publik',
         ]);
 
         $response = $this->get(route('public.home'));

@@ -18,18 +18,13 @@
         <li class="mt-3 mb-1 text-uppercase text-secondary fw-bold px-2" style="font-size: 0.75rem;">Data Utama</li>
         
         <li class="nav-item mb-1">
-            <a href="{{ route('paket-pekerjaan.index') }}" class="nav-link text-white opacity-75">
+            <a href="{{ route('sub-kegiatan.index') }}" class="nav-link text-white opacity-75">
                 <i class="fas fa-briefcase me-2"></i> Paket Pekerjaan
             </a>
         </li>
         <li class="nav-item mb-1">
-            <a href="{{ route('kelembagaan.index') }}" class="nav-link text-white opacity-75">
-                <i class="fas fa-users me-2"></i> Organisasi Personalia
-            </a>
-        </li>
-        <li class="nav-item mb-1">
             <a href="{{ route('perencanaan.index') }}" class="nav-link text-white opacity-75">
-                <i class="fas fa-calendar-alt me-2"></i> Perencanaan
+                <i class="fas fa-calendar-alt me-2"></i> Data Perencanaan
             </a>
         </li>
         <li class="nav-item mb-1">

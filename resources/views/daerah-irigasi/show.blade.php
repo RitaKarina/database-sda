@@ -122,7 +122,7 @@
                         </tr>
                         <tr>
                             <td class="text-muted">Nilai IKSI</td>
-                            <td>: {{ $di->iksi ?? '-' }}</td>
+                            <td>: {{ $di->iksi_terbaru !== null ? number_format($di->iksi_terbaru, 2) : '-' }}</td>
                         </tr>
                         <tr>
                             <td class="text-muted">Tahun Dok. Perencanaan</td>
@@ -138,6 +138,88 @@
                             </td>
                         </tr>
                     </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 mt-3">
+        <div class="card-header bg-white pt-3 fw-bold text-primary">
+            <i class="fas fa-chart-line me-2"></i>Riwayat Indeks Pertanaman
+        </div>
+        <div class="card-body">
+            @if ($di->riwayatIndeksPertanamans->isNotEmpty())
+                <div class="row g-4">
+                    <div class="col-lg-6">
+                        <div class="table-responsive">
+                            <table class="table table-sm table-striped align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr><th>Tahun</th><th>Nilai IP</th><th>Tren</th></tr>
+                                </thead>
+                                <tbody>
+                                    @php $previousIp = null; @endphp
+                                    @foreach ($di->riwayatIndeksPertanamans as $history)
+                                        @php
+                                            $trend = $previousIp === null
+                                                ? ['-', 'text-secondary']
+                                                : ($history->nilai_ip > $previousIp
+                                                    ? ['↑ Naik', 'text-success']
+                                                    : ($history->nilai_ip < $previousIp
+                                                        ? ['↓ Turun', 'text-danger']
+                                                        : ['→ Tetap', 'text-secondary']));
+                                        @endphp
+                                        <tr>
+                                            <th scope="row">{{ $history->tahun }}</th>
+                                            <td>{{ $history->nilai_ip !== null ? number_format((float) $history->nilai_ip, 2) : '-' }}</td>
+                                            <td class="{{ $trend[1] }}">{{ $trend[0] }}</td>
+                                        </tr>
+                                        @php $previousIp = $history->nilai_ip; @endphp
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        @include('daerah-irigasi.partials.ip-chart', [
+                            'ipValues' => $di->riwayatIndeksPertanamans->pluck('nilai_ip', 'tahun')->all(),
+                        ])
+                    </div>
+                </div>
+            @else
+                <p class="text-muted mb-0">Belum ada riwayat Indeks Pertanaman.</p>
+            @endif
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 mt-3">
+        <div class="card-header bg-white pt-3 fw-bold text-primary">
+            <i class="fas fa-chart-line me-2"></i>Riwayat IKSI Tahunan
+        </div>
+        <div class="card-body">
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    @if ($di->iksiRiwayats->isNotEmpty())
+                        <div class="table-responsive border rounded" style="max-height: 390px;">
+                            <table class="table table-sm table-striped align-middle mb-0">
+                                <thead class="table-light sticky-top">
+                                    <tr><th>Tahun</th><th>IKSI (%)</th></tr>
+                                </thead>
+                                <tbody>
+                                    @foreach ($di->iksiRiwayats as $history)
+                                        <tr><th scope="row">{{ $history->tahun }}</th><td>{{ number_format($history->nilai, 2) }}%</td></tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    @else
+                        <p class="text-muted mb-0">Belum ada riwayat IKSI tahunan.</p>
+                    @endif
+                </div>
+                <div class="col-lg-6">
+                    @include('daerah-irigasi.partials.iksi-chart', [
+                        'iksiValues' => $di->iksiRiwayats->pluck('nilai', 'tahun')->all(),
+                        'chartId' => 'iksi-detail-chart',
+                    ])
                 </div>
             </div>
         </div>

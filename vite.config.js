@@ -7,6 +7,8 @@ export default defineConfig({
             input: [
                 'resources/sass/app.scss',
                 'resources/js/app.js',
+                'resources/css/sda-map.css',
+                'resources/js/sda-map.js',
             ],
             refresh: true,
         }),

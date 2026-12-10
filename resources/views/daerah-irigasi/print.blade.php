@@ -18,6 +18,8 @@
         .report-table th { background-color: #f2f2f2; width: 34%; }
         .report-table tr { page-break-inside: avoid; break-inside: avoid; }
         .scheme-preview { display: block; max-width: 100%; max-height: 600px; margin: 8px auto 16px; object-fit: contain; }
+        .iksi-report-chart { max-width: 100%; margin: 8px auto; page-break-inside: avoid; break-inside: avoid; }
+        .iksi-report-chart svg { display: block; width: 100%; max-height: 220px; }
         .map-link { overflow-wrap: anywhere; }
         .signature-wrap { margin: 34px 0 12px; display: flex; justify-content: flex-end; page-break-inside: avoid; break-inside: avoid; }
         .signature-box { width: 285px; max-width: 100%; text-align: left; }

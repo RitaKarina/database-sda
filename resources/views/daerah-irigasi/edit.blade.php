@@ -35,10 +35,9 @@
 @endphp
 
 <div class="container-fluid py-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h5 class="fw-bold text-dark mb-0"><i class="fas fa-edit text-warning me-2"></i> Edit Data Daerah Irigasi: {{ $di->nama_di }}</h5>
-        <a href="{{ route('daerah-irigasi.index') }}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i> Kembali</a>
-    </div>
+    <x-admin.page-header :title="'Ubah Data Daerah Irigasi: '.$di->nama_di">
+        <a href="{{ route('daerah-irigasi.index') }}" class="btn btn-outline-secondary">Batal</a>
+    </x-admin.page-header>
 
     @if ($errors->any())
         <div class="alert alert-danger alert-dismissible fade show" role="alert">
@@ -64,12 +63,14 @@
                     <div class="col-md-6"><label for="kode_di" class="form-label fw-semibold">Kode DI</label><input type="text" name="kode_di" id="kode_di" class="form-control" value="{{ old('kode_di', $di->kode_di) }}"></div>
                     <div class="col-md-6"><label for="sumber_dana_penanganan" class="form-label fw-semibold">Sumber Dana Penanganan</label><input type="text" name="sumber_dana_penanganan" id="sumber_dana_penanganan" class="form-control" value="{{ old('sumber_dana_penanganan', $di->sumber_dana_penanganan) }}" maxlength="255"></div>
                     <div class="col-md-4"><label for="ip" class="form-label fw-semibold">Indeks Pertanaman (IP)</label><input type="number" step="0.01" name="ip" id="ip" class="form-control" value="{{ old('ip', $di->ip) }}"></div>
-                    <div class="col-md-4"><label for="iksi" class="form-label fw-semibold">IKSI</label><input type="number" step="0.01" name="iksi" id="iksi" class="form-control" value="{{ old('iksi', $di->iksi) }}"></div>
-                    <div class="col-md-4"><label for="tahun_dokumen_perencanaan" class="form-label fw-semibold">Tahun Dokumen Perencanaan</label><input type="text" name="tahun_dokumen_perencanaan" id="tahun_dokumen_perencanaan" class="form-control" value="{{ old('tahun_dokumen_perencanaan', $di->tahun_dokumen_perencanaan) }}"></div>
                     <div class="col-md-6"><label for="status_fungsi" class="form-label fw-semibold">Riwayat Penanganan (Tahun)</label><select name="status_fungsi" id="status_fungsi" class="form-select"><option value="">-- Pilih Tahun --</option>@for ($year = 2019; $year <= 2035; $year++)<option value="{{ $year }}" {{ old('status_fungsi', $di->status_fungsi) == (string) $year ? 'selected' : '' }}>{{ $year }}</option>@endfor</select></div>
+                    <div class="col-md-6"><label for="tahun_dokumen_perencanaan" class="form-label fw-semibold">Tahun Dokumen Perencanaan</label><input type="text" name="tahun_dokumen_perencanaan" id="tahun_dokumen_perencanaan" class="form-control" value="{{ old('tahun_dokumen_perencanaan', $di->tahun_dokumen_perencanaan) }}"></div>
                 </div>
             </div>
         </div>
+
+        @include('daerah-irigasi.partials.iksi-history-form')
+        @include('daerah-irigasi.partials.ip-history-form')
 
         <div class="card border-0 shadow-sm mb-4">
             <div class="card-body">
@@ -102,7 +103,7 @@
                             <h6 class="fw-bold text-secondary border-bottom pb-2 mb-2"><i class="bi bi-map me-1"></i> Pilih Kecamatan di {{ $kabupatenName }}:</h6>
                             <div class="row g-2">
                                 @foreach($kecamatanList as $kec)
-                                    <div class="col-md-3 col-6"><div class="form-check"><input class="form-check-input check-kecamatan" type="checkbox" name="kecamatan[]" value="{{ $kec }}" id="kec_{{ \Illuminate\Support\Str::slug($kabupatenName . '-' . $kec) }}" {{ in_array($kec, $selectedKecamatan, true) ? 'checked' : '' }}><label class="form-check-label" for="kec_{{ \Illuminate\Support\Str::slug($kabupatenName . '-' . $kec) }}">{{ $kec }}</label></div></div>
+                                    <div class="col-md-3 col-6"><div class="form-check"><input class="form-check-input check-kecamatan" type="checkbox" name="kecamatan[]" value="{{ $kec }}" id="kec_{{ \Illuminate\Support\Str::slug($kabupatenName . '-' . $kec) }}" data-kabupaten="{{ $kabupatenName }}" {{ in_array($kec, $selectedKecamatan, true) ? 'checked' : '' }}><label class="form-check-label" for="kec_{{ \Illuminate\Support\Str::slug($kabupatenName . '-' . $kec) }}">{{ $kec }}</label></div></div>
                                 @endforeach
                             </div>
                         </div>
@@ -119,7 +120,7 @@
             <div class="card-body">
                 <h5 class="text-primary fw-bold mb-3"><i class="bi bi-people-fill me-2"></i>Organisasi Personalia</h5>
                 <div class="row g-3">
-                    <div class="col-md-4"><label for="nama_pengamat" class="form-label fw-semibold">Nama Pengamat</label><input type="text" name="nama_pengamat" id="nama_pengamat" class="form-control" value="{{ old('nama_pengamat', $di->nama_pengamat) }}"></div>
+                    <div class="col-md-4"><label for="nama_pengamat" class="form-label fw-semibold">Nama Organisasi</label><input type="text" name="nama_pengamat" id="nama_pengamat" class="form-control" value="{{ old('nama_pengamat', $di->nama_pengamat) }}" placeholder="Masukkan nama organisasi"></div>
                     <div class="col-md-4"><label for="pengamat" class="form-label fw-semibold">Pengamat</label><input type="text" name="pengamat" id="pengamat" class="form-control" value="{{ old('pengamat', $di->pengamat) }}"></div>
                     <div class="col-md-4"><label for="juru_pengairan" class="form-label fw-semibold">Juru Pengairan</label><input type="text" name="juru_pengairan" id="juru_pengairan" class="form-control" value="{{ old('juru_pengairan', $di->juru_pengairan) }}"></div>
                     <div class="col-md-4"><label for="petugas_operasi_bendungan" class="form-label fw-semibold">Petugas Operasi Bendungan</label><input type="text" name="petugas_operasi_bendungan" id="petugas_operasi_bendungan" class="form-control" value="{{ old('petugas_operasi_bendungan', $di->petugas_operasi_bendungan) }}"></div>
@@ -197,7 +198,14 @@
             <div class="card-body">
                 <h5 class="text-primary fw-bold mb-3"><i class="bi bi-map-fill me-2"></i>Peta Skema & Lokasi Irigasi</h5>
                 <div class="row g-3 mb-3"><div class="col-md-6"><label for="latitude" class="form-label fw-semibold">Latitude</label><input type="text" name="latitude" id="latitude" class="form-control bg-light" value="{{ old('latitude', $di->latitude) }}" readonly></div><div class="col-md-6"><label for="longitude" class="form-label fw-semibold">Longitude</label><input type="text" name="longitude" id="longitude" class="form-control bg-light" value="{{ old('longitude', $di->longitude) }}" readonly></div></div>
-                <div id="map" style="height: 360px; border-radius: 8px;" class="border mb-3"></div>
+                <x-sda-map
+                    id="daerah-irigasi-map"
+                    lat="latitude"
+                    lng="longitude"
+                    county=".check-kabupaten"
+                    district=".check-kecamatan"
+                    category="irigasi"
+                />
                 <div class="mt-3">
                     <label for="peta_skema" class="form-label fw-semibold">Upload Peta Skema Bangunan dan Jaringan (JPG/PNG)</label>
                     <input type="file" name="peta_skema" id="peta_skema" class="form-control" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
@@ -225,12 +233,10 @@
             </div>
         </div>
 
-        <div class="mt-4 text-end"><button type="submit" class="btn btn-warning text-dark fw-bold"><i class="fas fa-save me-1"></i> Simpan Perubahan</button></div>
+        <div class="d-flex justify-content-end gap-2 mb-5"><a href="{{ route('daerah-irigasi.index') }}" class="btn btn-outline-secondary">Batal</a><button type="submit" class="btn btn-primary fw-bold"><i class="bi bi-check2-circle me-1"></i>Simpan Perubahan</button></div>
     </form>
 </div>
 
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         const kabupatenCheckboxes = document.querySelectorAll('.check-kabupaten');
@@ -327,7 +333,6 @@
             schemeDownloadLink.download = file.name;
             schemePreview.classList.remove('d-none');
         });
-        const defaultLat = parseFloat('{{ old('latitude', $di->latitude ?? -8.5) }}') || -8.5; const defaultLng = parseFloat('{{ old('longitude', $di->longitude ?? 117.4) }}') || 117.4; const map = L.map('map').setView([defaultLat, defaultLng], 8); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap contributors' }).addTo(map); let marker = null; const setMarker = function (lat, lng) { if (marker) map.removeLayer(marker); marker = L.marker([lat, lng]).addTo(map); document.getElementById('latitude').value = lat.toFixed(6); document.getElementById('longitude').value = lng.toFixed(6); }; if (document.getElementById('latitude').value && document.getElementById('longitude').value) setMarker(parseFloat(document.getElementById('latitude').value), parseFloat(document.getElementById('longitude').value)); map.on('click', function (event) { setMarker(event.latlng.lat, event.latlng.lng); });
     });
 </script>
 @endsection

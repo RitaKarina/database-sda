@@ -6,6 +6,7 @@ use App\Models\DaerahIrigasi;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -25,6 +26,9 @@ class DaerahIrigasiRevisionTest extends TestCase
         $response = $this->get(route('daerah-irigasi.create'));
 
         $response->assertOk()
+            ->assertSee('Nama Organisasi')
+            ->assertDontSee('Nama Pengamat')
+            ->assertSee('name="nama_pengamat"', false)
             ->assertSee('Tambah Kelembagaan')
             ->assertSee('IP3A')
             ->assertSee('GP3A')
@@ -39,10 +43,44 @@ class DaerahIrigasiRevisionTest extends TestCase
             ->assertSee('Manggelewa')
             ->assertSee('Lenek')
             ->assertSee('Labuapi')
+            ->assertSee('id="daerah-irigasi-map"', false)
+            ->assertSee('Kembali ke NTB')
+            ->assertSee('aria-pressed="false"', false)
             ->assertDontSee('Jilung')
             ->assertDontSee('Luas Fungsional Teknis (Ha)')
             ->assertDontSee('Luas Irigasi Teknis')
             ->assertDontSee('Luas Irigasi Non Teknis');
+    }
+
+    public function test_standalone_kelembagaan_module_is_removed_without_removing_irrigation_institutions(): void
+    {
+        $this->assertFalse(Route::has('kelembagaan.index'));
+
+        $this->get(route('dashboard'))
+            ->assertOk()
+            ->assertDontSee('Organisasi Personalia');
+
+        $this->get(route('daerah-irigasi.create'))
+            ->assertOk()
+            ->assertSee('Organisasi Personalia')
+            ->assertSee('Nama Organisasi');
+    }
+
+    public function test_nama_organisasi_label_is_used_in_validation_without_renaming_the_field(): void
+    {
+        $response = $this->from(route('daerah-irigasi.create'))
+            ->post(route('daerah-irigasi.store'), [
+                'nama_di' => 'DI Validasi',
+                'nama_pengamat' => ['invalid'],
+            ]);
+
+        $response->assertRedirect(route('daerah-irigasi.create'))
+            ->assertSessionHasErrors('nama_pengamat');
+
+        $this->assertStringContainsString(
+            'nama organisasi',
+            mb_strtolower(session('errors')->first('nama_pengamat'))
+        );
     }
 
     public function test_store_saves_multiple_institutions_with_individual_ruas(): void
@@ -131,12 +169,12 @@ class DaerahIrigasiRevisionTest extends TestCase
         preg_match('/<table class="table table-hover align-middle mb-0">.*?<thead\b.*?<\/thead>.*?<tbody\b.*?>(.*?)<\/tbody>/s', $html, $table);
 
         $this->assertCount(2, $table);
-        $this->assertSame(11, preg_match_all('/<th(?=[\s>])/', $table[0]));
+        $this->assertSame(12, preg_match_all('/<th(?=[\s>])/', $table[0]));
         preg_match_all('/<tr\b.*?<\/tr>/s', $table[1], $rows);
         $this->assertNotEmpty($rows[0]);
 
         foreach ($rows[0] as $row) {
-            $this->assertSame(11, preg_match_all('/<td(?=[\s>])/', $row));
+            $this->assertSame(12, preg_match_all('/<td(?=[\s>])/', $row));
         }
     }
 
@@ -242,7 +280,9 @@ class DaerahIrigasiRevisionTest extends TestCase
         $edit->assertOk()
             ->assertSee('IP3A Beringin')
             ->assertSee('Ruas A')
-            ->assertSee('Ruas Kewenangan');
+            ->assertSee('Ruas Kewenangan')
+            ->assertSee('Nama Organisasi')
+            ->assertDontSee('Nama Pengamat');
 
         $this->put(route('daerah-irigasi.update', $di), [
             'nama_di' => 'DI Cetak',
@@ -266,6 +306,8 @@ class DaerahIrigasiRevisionTest extends TestCase
 
         $print = $this->get(route('daerah-irigasi.print', $di));
         $print->assertOk()
+            ->assertSee('Nama Organisasi')
+            ->assertDontSee('Nama Pengamat')
             ->assertSee('Ruas Kewenangan')
             ->assertSee('P3A Baru')
             ->assertSee('Ruas E')
@@ -278,6 +320,8 @@ class DaerahIrigasiRevisionTest extends TestCase
 
         $this->get(route('daerah-irigasi.export', $di))
             ->assertOk()
+            ->assertSee('Nama Organisasi')
+            ->assertDontSee('Nama Pengamat')
             ->assertSee('Ruas Kewenangan')
             ->assertSee('P3A Baru')
             ->assertSee('Ruas E')
@@ -423,5 +467,106 @@ class DaerahIrigasiRevisionTest extends TestCase
             ->assertSessionHasErrors(['peta_skema', 'skema_ruas']);
 
         $this->assertDatabaseMissing('daerah_irigasis', ['nama_di' => 'DI Peta Terlalu Besar']);
+    }
+
+    public function test_iksi_history_is_saved_updated_and_shown_in_detail_and_print(): void
+    {
+        $this->get(route('daerah-irigasi.create'))
+            ->assertOk()
+            ->assertSee('Riwayat IKSI')
+            ->assertSee('name="iksi_riwayat[2019]"', false)
+            ->assertSee('name="iksi_riwayat[2035]"', false)
+            ->assertSee('Grafik IKSI Tahunan');
+
+        $this->post(route('daerah-irigasi.store'), [
+            'nama_di' => 'DI IKSI',
+            'iksi' => '50',
+            'tahun_dokumen_perencanaan' => '2024',
+            'iksi_riwayat' => [
+                2024 => '55.5',
+                2025 => '57',
+                2026 => '',
+            ],
+        ])->assertRedirect();
+
+        $di = DaerahIrigasi::query()->where('nama_di', 'DI IKSI')->firstOrFail();
+        $this->assertDatabaseHas('iksi_riwayats', [
+            'daerah_irigasi_id' => $di->id,
+            'tahun' => 2024,
+            'nilai' => 55.5,
+        ]);
+        $this->assertDatabaseHas('iksi_riwayats', [
+            'daerah_irigasi_id' => $di->id,
+            'tahun' => 2025,
+            'nilai' => 57,
+        ]);
+        $this->assertDatabaseMissing('iksi_riwayats', [
+            'daerah_irigasi_id' => $di->id,
+            'tahun' => 2026,
+        ]);
+        $this->assertSame(57.0, $di->fresh()->iksi_terbaru);
+
+        $this->get(route('daerah-irigasi.edit', $di))
+            ->assertOk()
+            ->assertSee('name="iksi_riwayat[2024]" value="55.5"', false);
+        $this->get(route('daerah-irigasi.show', $di))
+            ->assertOk()
+            ->assertSee('Riwayat IKSI Tahunan')
+            ->assertSee('2025: 57.00%')
+            ->assertSee('57.00%');
+        $this->get(route('daerah-irigasi.print', $di))
+            ->assertOk()
+            ->assertSee('Riwayat IKSI Tahunan')
+            ->assertSee('2024')
+            ->assertSee('2025');
+
+        $this->put(route('daerah-irigasi.update', $di), [
+            'nama_di' => 'DI IKSI',
+        ])->assertRedirect(route('daerah-irigasi.show', $di));
+        $this->assertDatabaseHas('iksi_riwayats', [
+            'daerah_irigasi_id' => $di->id,
+            'tahun' => 2025,
+            'nilai' => 57,
+        ]);
+
+        $this->put(route('daerah-irigasi.update', $di), [
+            'nama_di' => 'DI IKSI',
+            'iksi_riwayat' => [
+                2024 => '45',
+                2035 => '100',
+            ],
+        ])->assertRedirect(route('daerah-irigasi.show', $di));
+
+        $this->assertDatabaseMissing('iksi_riwayats', [
+            'daerah_irigasi_id' => $di->id,
+            'tahun' => 2025,
+        ]);
+        $this->assertSame(100.0, $di->fresh()->iksi_terbaru);
+        $this->get(route('daerah-irigasi.index'))
+            ->assertOk()
+            ->assertSee('100.00');
+    }
+
+    public function test_iksi_history_validates_allowed_years_and_values_between_zero_and_one_hundred(): void
+    {
+        $this->from(route('daerah-irigasi.create'))
+            ->post(route('daerah-irigasi.store'), [
+                'nama_di' => 'DI IKSI Tidak Valid',
+                'iksi_riwayat' => [
+                    2018 => '30',
+                    2024 => '-0.01',
+                    2025 => '100.01',
+                    2026 => 'bukan angka',
+                ],
+            ])
+            ->assertRedirect(route('daerah-irigasi.create'))
+            ->assertSessionHasErrors([
+                'iksi_riwayat',
+                'iksi_riwayat.2024',
+                'iksi_riwayat.2025',
+                'iksi_riwayat.2026',
+            ]);
+
+        $this->assertDatabaseMissing('daerah_irigasis', ['nama_di' => 'DI IKSI Tidak Valid']);
     }
 }

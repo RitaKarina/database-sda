@@ -41,10 +41,16 @@
                     <thead class="table-light">
                         <tr>
                             <th width="5%">No</th>
-                            <th>Nama Paket / Kegiatan</th>
-                            <th>Pagu Anggaran</th>
+                            <th>Sub Kegiatan</th>
+                            <th>Anggaran</th>
                             <th>Realisasi Fisik (%)</th>
-                            <th>Realisasi Keuangan (Rp)</th>
+                            <th>TW 1</th>
+                            <th>TW 2</th>
+                            <th>TW 3</th>
+                            <th>TW 4</th>
+                            <th>Total Realisasi (Rp)</th>
+                            <th>Realisasi Keuangan (%)</th>
+                            <th>Sisa Anggaran</th>
                             <th>Tahun</th>
                         </tr>
                     </thead>
@@ -53,16 +59,21 @@
                             @foreach($realisasiList as $index => $item)
                                 <tr>
                                     <td>{{ $index + 1 }}</td>
-                                    <td>{{ $item->nama_paket ?? $item->kegiatan ?? '-' }}</td>
-                                    <td>Rp {{ number_format($item->pagu ?? 0, 0, ',', '.') }}</td>
-                                    <td>{{ $item->realisasi_fisik ?? 0 }}%</td>
-                                    <td>Rp {{ number_format($item->realisasi_keuangan ?? 0, 0, ',', '.') }}</td>
+                                    <td>{{ $item->subKegiatan?->nama_sub_kegiatan ?? '-' }}</td>
+                                    <td>{{ \App\Models\RealisasiFisikKeuangan::formatRupiah((float) ($item->anggaran_rp ?? 0)) }}</td>
+                                    <td>{{ number_format($item->realisasi_fisik_persen ?? 0, 2, ',', '.') }}%</td>
+                                    @foreach ([$item->tw_1_rp, $item->tw_2_rp, $item->tw_3_rp, $item->tw_4_rp] as $nilaiTriwulan)
+                                        <td>{{ \App\Models\RealisasiFisikKeuangan::formatRupiah((float) $nilaiTriwulan) }}</td>
+                                    @endforeach
+                                    <td>{{ \App\Models\RealisasiFisikKeuangan::formatRupiah((float) $item->total_realisasi_keuangan_rp) }}</td>
+                                    <td>{{ number_format($item->realisasi_keuangan_persen ?? 0, 2, ',', '.') }}%</td>
+                                    <td>{{ $item->sisa_anggaran_rp !== null ? \App\Models\RealisasiFisikKeuangan::formatRupiah($item->sisa_anggaran_rp) : '' }}</td>
                                     <td>{{ $item->tahun ?? '-' }}</td>
                                 </tr>
                             @endforeach
                         @else
                             <tr>
-                                <td colspan="6" class="text-center py-4 text-muted">
+                                <td colspan="12" class="text-center py-4 text-muted">
                                     <i class="bi bi-inbox fs-1 d-block mb-2"></i>
                                     Belum ada data realisasi fisik & keuangan.
                                 </td>
