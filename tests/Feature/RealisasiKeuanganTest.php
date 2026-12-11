@@ -103,7 +103,7 @@ class RealisasiKeuanganTest extends TestCase
         $spreadsheet = $this->loadExport($exportResponse->streamedContent());
         $worksheet = $spreadsheet->getActiveSheet();
 
-        $this->assertSame('Sub Kegiatan', $worksheet->getCell('B1')->getValue());
+        $this->assertSame('Paket Pekerjaan', $worksheet->getCell('B1')->getValue());
         $this->assertSame('TW 1', $worksheet->getCell('E1')->getValue());
         $this->assertSame('TW 4', $worksheet->getCell('H1')->getValue());
         $this->assertSame('Total Realisasi', $worksheet->getCell('I1')->getValue());

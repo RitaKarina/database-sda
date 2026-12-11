@@ -13,7 +13,7 @@
 <div class="card border-0 shadow-sm mb-4">
     <div class="card-body">
         <h5 class="text-primary fw-bold mb-3">
-            <i class="bi bi-graph-up-arrow me-2"></i>Riwayat Indeks Pertanaman (5 Tahun Terakhir)
+            <i class="fas fa-chart-line me-2"></i>Riwayat Indeks Pertanaman (5 Tahun Terakhir)
         </h5>
         <div class="table-responsive border rounded" style="max-width: 520px;">
             <table class="table table-sm table-striped align-middle mb-0">
@@ -32,11 +32,11 @@
                                     step="0.01"
                                     name="ip_riwayat[{{ $year }}]"
                                     value="{{ $ipHistoryValues[$year] ?? $ipHistoryValues[(string) $year] ?? '' }}"
-                                    class="form-control form-control-sm"
+                                    class="form-control form-control-sm @error("ip_riwayat.$year") is-invalid @enderror"
                                     aria-label="Nilai IP tahun {{ $year }}"
                                 >
                                 @error("ip_riwayat.$year")
-                                    <div class="text-danger small">{{ $message }}</div>
+                                    <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </td>
                         </tr>

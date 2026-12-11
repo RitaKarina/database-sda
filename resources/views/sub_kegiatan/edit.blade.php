@@ -14,16 +14,16 @@
                     <li>{{ $error }}</li>
                 @endforeach
             </ul>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
         </div>
     @endif
 
-    <form action="{{ route('sub-kegiatan.update', $subKegiatan) }}" method="POST" enctype="multipart/form-data">
+    <form action="{{ route('paket-pekerjaan.update', $subKegiatan) }}" method="POST" enctype="multipart/form-data">
         @csrf
         @method('PUT')
         @include('sub_kegiatan.partials.form-fields')
-        <button type="submit" class="btn btn-primary me-2"><i class="bi bi-check2-circle me-1"></i>Simpan Perubahan</button>
-        <a href="{{ route('sub-kegiatan.show', $subKegiatan) }}" class="btn btn-outline-secondary">Batal</a>
+        <button type="submit" class="btn btn-primary me-2"><i class="fas fa-circle-check me-1"></i>Simpan Perubahan</button>
+        <a href="{{ route('paket-pekerjaan.show', $subKegiatan) }}" class="btn btn-outline-secondary">Batal</a>
     </form>
 </div>
 @endsection

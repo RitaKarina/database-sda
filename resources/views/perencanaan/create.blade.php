@@ -13,7 +13,7 @@
                     <li>{{ $error }}</li>
                 @endforeach
             </ul>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
         </div>
     @endif
     <form action="{{ route('perencanaan.store') }}" method="POST" enctype="multipart/form-data">
@@ -21,7 +21,7 @@
         @include('perencanaan.partials.form-fields')
         <div class="d-flex justify-content-end gap-2 mb-5">
             <a href="{{ route('perencanaan.index') }}" class="btn btn-outline-secondary">Batal</a>
-            <button type="submit" class="btn btn-primary"><i class="bi bi-check2-circle me-1"></i>Simpan</button>
+            <button type="submit" class="btn btn-primary"><i class="fas fa-circle-check me-1"></i>Simpan</button>
         </div>
     </form>
 </div>

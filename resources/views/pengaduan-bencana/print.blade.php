@@ -13,7 +13,8 @@
         th { width: 28%; background: #f2f5f3; text-align: left; }
         .photos { margin-top: 14px; }
         .photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-        .photo-grid img { width: 100%; height: 90px; object-fit: cover; border: 1px solid #ccd4d0; }
+        .photo-grid img { width: 100%; height: 90px; object-fit: cover; border: 1px solid #ccd4d0; page-break-inside: avoid; }
+        td { overflow-wrap: anywhere; }
         .photo-empty { color: #66736e; }
         @media print {
             .public-header, .public-footer, nav, button, .no-print { display: none !important; }
@@ -26,6 +27,7 @@
     @php $last = $pengaduanBencana->tanggapans->sortByDesc('created_at')->first(); @endphp
     <table>
         <tbody>
+            <tr><th>Kode Tiket</th><td>{{ $pengaduanBencana->kode_tiket }}</td></tr>
             <tr><th>Nama Pelapor</th><td>{{ $pengaduanBencana->nama_pelapor }}</td></tr>
             <tr><th>Kontak Pelapor</th><td>{{ $pengaduanBencana->kontak_pelapor }}</td></tr>
             <tr><th>Kabupaten</th><td>{{ $pengaduanBencana->kabupaten }}</td></tr>

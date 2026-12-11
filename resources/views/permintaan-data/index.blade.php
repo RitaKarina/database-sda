@@ -6,6 +6,7 @@
 <div class="container-fluid py-4">
     <x-admin.page-header
         title="Permintaan Data"
+        description="Daftar permintaan data beserta pemohon, kebutuhan, dan status tindak lanjut."
         :add-url="route('permintaan-data.create')"
         add-label="Tambah Data"
     />
@@ -21,11 +22,11 @@
         <x-slot:header>
             <form method="GET" action="{{ route('permintaan-data.index') }}" class="row g-2 align-items-center">
                 <div class="col-md">
-                    <label class="visually-hidden" for="search">Cari permintaan data</label>
+                    <label class="form-label fw-semibold" for="search">Cari permintaan data</label>
                     <input type="search" name="search" id="search" value="{{ request('search') }}" class="form-control" placeholder="Cari pemohon, permintaan, kebutuhan, atau pengelola data">
                 </div>
                 <div class="col-md-3">
-                    <label class="visually-hidden" for="status">Filter status</label>
+                    <label class="form-label fw-semibold" for="status">Filter status</label>
                     <select name="status" id="status" class="form-select">
                         <option value="">Semua status</option>
                         @foreach (\App\Models\PermintaanData::STATUSES as $status)
@@ -34,7 +35,7 @@
                     </select>
                 </div>
                 <div class="col-md-2">
-                    <label class="visually-hidden" for="tahun">Filter tahun</label>
+                    <label class="form-label fw-semibold" for="tahun">Filter tahun</label>
                     <input type="number" name="tahun" id="tahun" value="{{ request('tahun') }}" class="form-control" placeholder="Tahun">
                 </div>
                 <div class="col-auto">
@@ -93,7 +94,7 @@
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-sm btn-outline-danger" title="Hapus" aria-label="Hapus permintaan data">
-                                        <i class="bi bi-trash" aria-hidden="true"></i>
+                                        <i class="fas fa-trash" aria-hidden="true"></i>
                                     </button>
                                 </form>
                             </div>

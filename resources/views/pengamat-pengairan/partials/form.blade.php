@@ -1,19 +1,25 @@
+@php
+    $pengamatFieldId = $pengamat?->id ? 'edit-'.$pengamat->id : 'baru';
+@endphp
 <div class="row g-3">
     <div class="col-md-6">
-        <label class="form-label">Nama Wilayah</label>
-        <input type="text" name="nama_wilayah" class="form-control" value="{{ old('nama_wilayah', $pengamat?->nama_wilayah) }}" required>
+        <label class="form-label" for="nama_wilayah_{{ $pengamatFieldId }}">Nama Wilayah</label>
+        <input type="text" name="nama_wilayah" id="nama_wilayah_{{ $pengamatFieldId }}" class="form-control @error('nama_wilayah') is-invalid @enderror" value="{{ old('nama_wilayah', $pengamat?->nama_wilayah) }}" maxlength="255" required>
+        @error('nama_wilayah')<div class="invalid-feedback">{{ $message }}</div>@enderror
     </div>
     <div class="col-md-6">
-        <label class="form-label">Nama Pengamat</label>
-        <input type="text" name="nama_pengamat" class="form-control" value="{{ old('nama_pengamat', $pengamat?->nama_pengamat) }}" required>
+        <label class="form-label" for="nama_pengamat_{{ $pengamatFieldId }}">Nama Pengamat</label>
+        <input type="text" name="nama_pengamat" id="nama_pengamat_{{ $pengamatFieldId }}" class="form-control @error('nama_pengamat') is-invalid @enderror" value="{{ old('nama_pengamat', $pengamat?->nama_pengamat) }}" maxlength="255" required>
+        @error('nama_pengamat')<div class="invalid-feedback">{{ $message }}</div>@enderror
     </div>
     <div class="col-md-6">
-        <label class="form-label">No. HP</label>
-        <input type="text" name="no_hp" class="form-control" value="{{ old('no_hp', $pengamat?->no_hp) }}">
+        <label class="form-label" for="no_hp_{{ $pengamatFieldId }}">No. HP</label>
+        <input type="text" name="no_hp" id="no_hp_{{ $pengamatFieldId }}" class="form-control @error('no_hp') is-invalid @enderror" value="{{ old('no_hp', $pengamat?->no_hp) }}" maxlength="30">
+        @error('no_hp')<div class="invalid-feedback">{{ $message }}</div>@enderror
     </div>
     <div class="col-md-6">
-        <label class="form-label">Daerah Irigasi</label>
-        <input type="text" name="daerah_irigasi" class="form-control" value="{{ old('daerah_irigasi', $pengamat?->daerah_irigasi) }}">
+        <label class="form-label" for="daerah_irigasi_{{ $pengamatFieldId }}">Daerah Irigasi</label>
+        <input type="text" name="daerah_irigasi" id="daerah_irigasi_{{ $pengamatFieldId }}" class="form-control" value="{{ old('daerah_irigasi', $pengamat?->daerah_irigasi) }}">
     </div>
     <div class="col-12">
         <label class="form-label">Kecamatan yang Ditangani</label>

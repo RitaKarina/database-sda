@@ -19,7 +19,7 @@ return new class extends Migration
             $table->text('tindak_lanjut')->nullable();
             $table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
-            $table->index(['pengaduan_bencana_id', 'created_at']);
+            $table->index(['pengaduan_bencana_id', 'created_at'], 'pengaduan_bencana_tanggapans_created_idx');
         });
     }
 

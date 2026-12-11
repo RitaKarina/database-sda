@@ -12,14 +12,16 @@
     @if (session('success'))
         <div class="alert alert-success alert-dismissible fade show" role="alert">
             {{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
         </div>
     @endif
 
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h5 class="fw-bold text-dark mb-0"><i class="fas fa-water text-primary me-2"></i>{{ $embung->nama_embung }}</h5>
-        <div>
-            <a href="{{ route('embung.edit', $embung) }}" class="btn btn-warning btn-sm me-1"><i class="fas fa-edit me-1"></i> Edit Data</a>
+        <h1 class="admin-page-title fw-bold text-dark mb-0"><i class="fas fa-water text-primary me-2" aria-hidden="true"></i>{{ $embung->nama_embung }}</h1>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ route('embung.export', $embung->id) }}" class="btn btn-success btn-sm"><i class="fas fa-file-excel me-1"></i> Ekspor Excel</a>
+            <a href="{{ route('embung.print', $embung->id) }}" target="_blank" rel="noopener" class="btn btn-outline-dark btn-sm"><i class="fas fa-print me-1"></i> Cetak</a>
+            <a href="{{ route('embung.edit', $embung) }}" class="btn btn-warning btn-sm"><i class="fas fa-edit me-1"></i> Edit Data</a>
             <a href="{{ route('embung.index') }}" class="btn btn-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i> Kembali</a>
         </div>
     </div>
@@ -46,8 +48,8 @@
                     <tr><td class="text-muted">Sumber Air</td><td>{{ $embung->sumber_air ?? '-' }}</td></tr>
                     <tr><td class="text-muted">Tahun Pembangunan</td><td>{{ $embung->tahun_pembangunan ?? '-' }}</td></tr>
                     <tr><td class="text-muted">Tahun OP Terakhir</td><td>{{ $embung->tahun_op_terakhir ?? '-' }}</td></tr>
-                    <tr><td class="text-muted">Kondisi</td><td><span class="badge bg-{{ $embung->kondisi === 'Baik' ? 'success' : ($embung->kondisi === 'Rusak Ringan' ? 'warning' : 'danger') }}">{{ $embung->kondisi ?? '-' }}</span></td></tr>
-                    <tr><td class="text-muted">Status Fungsi</td><td><span class="badge bg-info">{{ $embung->status_fungsi ?? '-' }}</span></td></tr>
+                    <tr><td class="text-muted">Kondisi</td><td><span class="badge {{ $embung->kondisi === 'Baik' ? 'bg-success' : ($embung->kondisi === 'Rusak Ringan' ? 'bg-warning text-dark' : 'bg-danger') }}">{{ $embung->kondisi ?? '-' }}</span></td></tr>
+                    <tr><td class="text-muted">Status Fungsi</td><td><span class="badge text-bg-info">{{ $embung->status_fungsi ?? '-' }}</span></td></tr>
                     <tr><td class="text-muted">Latitude</td><td>{{ $embung->latitude ?? '-' }}</td></tr>
                     <tr><td class="text-muted">Longitude</td><td>{{ $embung->longitude ?? '-' }}</td></tr>
                     <tr><td class="text-muted">Keterangan</td><td>{{ $embung->keterangan ?? '-' }}</td></tr>

@@ -10,7 +10,12 @@
         table { border-collapse: collapse; width: 100%; }
         th, td { border: 1px solid #bbb; padding: 8px; text-align: left; }
         th { width: 30%; background: #f2f2f2; }
-        @media print { body { margin: 10mm; } }
+        @media print {
+            @page { margin: 12mm; }
+            body { margin: 10mm; }
+            tr { page-break-inside: avoid; }
+            td { overflow-wrap: anywhere; }
+        }
     </style>
 </head>
 <body>
@@ -23,7 +28,7 @@
     @endphp
     <table>
         <tbody>
-            <tr><th>Sub Kegiatan</th><td>{{ $realisasi->subKegiatan?->nama_sub_kegiatan ?? '-' }}</td></tr>
+            <tr><th>Paket Pekerjaan</th><td>{{ $realisasi->subKegiatan?->nama_sub_kegiatan ?? '-' }}</td></tr>
             <tr><th>Tahun</th><td>{{ $realisasi->tahun }}</td></tr>
             <tr><th>Realisasi Fisik</th><td>{{ number_format($realisasi->realisasi_fisik_persen, 2, ',', '.') }}%</td></tr>
             <tr><th>Anggaran</th><td>{{ \App\Models\RealisasiFisikKeuangan::formatRupiah((float) $realisasi->anggaran_rp) }}</td></tr>

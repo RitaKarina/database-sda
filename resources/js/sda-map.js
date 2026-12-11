@@ -1,3 +1,5 @@
+import L from 'leaflet';
+
 const NTB_BOUNDS = [[-9.2, 115.7], [-8.0, 119.3]];
 const IMAGERY_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
 const HILLSHADE_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}';

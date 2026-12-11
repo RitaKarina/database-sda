@@ -26,7 +26,7 @@
 
                 <div class="d-flex flex-wrap gap-2 mt-4">
                     <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-check2-circle me-1" aria-hidden="true"></i>Simpan
+                        <i class="fas fa-circle-check me-1" aria-hidden="true"></i>Simpan
                     </button>
                     <a href="{{ route('permintaan-data.index') }}" class="btn btn-outline-secondary">Batal</a>
                 </div>

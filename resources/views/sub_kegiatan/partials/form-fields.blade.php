@@ -14,7 +14,7 @@
     }
 @endphp
 
-<x-admin.form-section title="Informasi Utama" icon="info-circle-fill">
+<x-admin.form-section title="Informasi Utama" icon="circle-info">
         <div class="row g-3">
             <div class="col-md-8">
                 <label for="nama_sub_kegiatan" class="form-label fw-semibold">Nama Paket Pekerjaan <span class="text-danger">*</span></label>
@@ -27,7 +27,7 @@
         </div>
 </x-admin.form-section>
 
-<x-admin.form-section title="Wilayah Administrasi" icon="geo-alt-fill">
+<x-admin.form-section title="Wilayah Administrasi" icon="location-dot">
         <label class="form-label fw-bold d-block">Kabupaten / Kota</label>
         <div class="row g-2 border rounded p-3 bg-light mb-3">
             @foreach ($wilayahNtb as $namaKabupaten => $kecamatanList)
@@ -44,7 +44,7 @@
             @foreach ($wilayahNtb as $namaKabupaten => $kecamatanList)
                 @php $slugKabupaten = \Illuminate\Support\Str::slug($namaKabupaten); @endphp
                 <div class="border rounded p-3 mb-3 bg-white {{ in_array($namaKabupaten, $selectedKabupaten, true) ? '' : 'd-none' }}" id="group_{{ $slugKabupaten }}">
-                    <h6 class="fw-bold text-secondary border-bottom pb-2 mb-2"><i class="bi bi-map me-1"></i>Pilih Kecamatan di {{ $namaKabupaten }}</h6>
+                    <h6 class="fw-bold text-secondary border-bottom pb-2 mb-2"><i class="fas fa-map me-1"></i>Pilih Kecamatan di {{ $namaKabupaten }}</h6>
                     <div class="row g-2">
                         @foreach ($kecamatanList as $namaKecamatan)
                             @php $slugKecamatan = \Illuminate\Support\Str::slug($namaKecamatan); @endphp
@@ -61,7 +61,7 @@
         </div>
 </x-admin.form-section>
 
-<x-admin.form-section title="Informasi Anggaran dan Pelaksanaan" icon="cash-stack">
+<x-admin.form-section title="Informasi Anggaran dan Pelaksanaan" icon="coins">
         <div class="row g-3">
             <div class="col-md-6">
                 <label for="pagu_anggaran" class="form-label fw-semibold">Pagu Anggaran (Rp) <span class="text-danger">*</span></label>

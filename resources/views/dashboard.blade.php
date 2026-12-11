@@ -7,93 +7,36 @@
 @endsection
 
 @section('content')
-<style>
-    .dashboard-irrigation-stat-card,
-    .dashboard-bendungan-stat-card,
-    .dashboard-embung-stat-card {
-        background-size: cover;
-        background-position: center center;
-        background-repeat: no-repeat;
-    }
-
-    .dashboard-irrigation-stat-card {
-        background-image:
-            linear-gradient(to right, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.15) 60%, rgba(0, 0, 0, 0)),
-            url("{{ asset('images/daerah-irigasi.jpg') }}");
-    }
-
-    .dashboard-bendungan-stat-card {
-        background-image:
-            linear-gradient(to right, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.15) 60%, rgba(0, 0, 0, 0)),
-            url("{{ asset('images/bendungan.jpg') }}");
-    }
-
-    .dashboard-embung-stat-card {
-        background-image:
-            linear-gradient(to right, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.15) 60%, rgba(0, 0, 0, 0)),
-            url("{{ asset('images/embung.jpg') }}");
-    }
-
-    .dashboard-irrigation-stat-card h6,
-    .dashboard-irrigation-stat-card h2,
-    .dashboard-bendungan-stat-card h6,
-    .dashboard-bendungan-stat-card h2,
-    .dashboard-embung-stat-card h6,
-    .dashboard-embung-stat-card h2 {
-        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
-    }
-
-    .kondisi-chart-container {
-        position: relative;
-        width: 100%;
-        height: 20rem;
-    }
-
-    .dashboard-package-search {
-        max-width: 20rem;
-    }
-
-    .dashboard-package-accordion .accordion-button > span {
-        width: 100%;
-    }
-
-    @media (max-width: 575.98px) {
-        .kondisi-chart-container {
-            height: 17rem;
-        }
-
-        .dashboard-package-search {
-            max-width: 100%;
-        }
-    }
-</style>
-
+<div class="admin-page-header mb-4">
+    <h1 class="admin-page-title fw-bold mb-1">Dashboard</h1>
+    <p class="admin-page-description mb-0">Ringkasan data infrastruktur sumber daya air dan status publikasi.</p>
+</div>
 <div class="row mb-4">
     <div class="col-md-4 mb-3">
-        <div class="card border-0 shadow-sm text-white dashboard-irrigation-stat-card">
+        <div class="card border-0 shadow-sm text-white dashboard-irrigation-stat-card" style="--card-bg-image: url('{{ asset('images/daerah-irigasi.jpg') }}')">
             <div class="card-body p-4 d-flex align-items-center">
                 <div>
-                    <h6 class="text-uppercase mb-2">Total Daerah Irigasi</h6>
+                    <h6 class="fw-semibold mb-2">Total Daerah Irigasi</h6>
                     <h2 class="display-6 fw-bold mb-0">{{ $totalIrigasi }}</h2>
                 </div>
             </div>
         </div>
     </div>
     <div class="col-md-4 mb-3">
-        <div class="card border-0 shadow-sm text-white dashboard-embung-stat-card">
+        <div class="card border-0 shadow-sm text-white dashboard-embung-stat-card" style="--card-bg-image: url('{{ asset('images/embung.jpg') }}')">
             <div class="card-body p-4 d-flex align-items-center">
                 <div>
-                    <h6 class="text-uppercase mb-2">Total Embung</h6>
+                    <h6 class="fw-semibold mb-2">Total Embung</h6>
                     <h2 class="display-6 fw-bold mb-0">{{ $totalEmbung }}</h2>
                 </div>
             </div>
         </div>
     </div>
     <div class="col-md-4 mb-3">
-        <div class="card border-0 shadow-sm text-white dashboard-bendungan-stat-card">
+        <div class="card border-0 shadow-sm text-white dashboard-bendungan-stat-card" style="--card-bg-image: url('{{ asset('images/bendungan.jpg') }}')">
             <div class="card-body p-4 d-flex align-items-center">
                 <div>
-                    <h6 class="text-uppercase mb-2">Total Bendungan</h6>
+                    <h6 class="fw-semibold mb-2">Total Bendungan</h6>
                     <h2 class="display-6 fw-bold mb-0">{{ $totalBendungan }}</h2>
                 </div>
             </div>
@@ -106,7 +49,7 @@
         <div class="col-md-4 mb-3">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-body">
-                    <h6 class="text-uppercase text-primary fw-bold">{{ $module }}</h6>
+                    <h6 class="text-primary fw-bold">{{ $module }}</h6>
                     <div class="d-flex flex-wrap gap-3 small">
                         <span>Total: <strong>{{ $summary['total'] }}</strong></span>
                         <span class="text-success">Publik: <strong>{{ $summary['published'] }}</strong></span>
@@ -133,7 +76,7 @@
                     <p id="kondisiChartEmpty" class="text-center text-muted py-5 d-none" role="status">Belum ada data</p>
                     <div id="kondisiChartError" class="text-center py-5 d-none" role="alert">
                         <p class="text-danger mb-3">Gagal memuat data</p>
-                        <button id="kondisiChartRetry" type="button" class="btn btn-outline-primary btn-sm">Coba lagi</button>
+                        <button id="kondisiChartRetry" type="button" class="btn btn-outline-primary">Coba lagi</button>
                     </div>
                     <div id="kondisiChartContainer" class="kondisi-chart-container d-none">
                         <canvas id="kondisiChart" role="img" aria-label="Grafik kondisi infrastruktur SDA per kategori"></canvas>
@@ -148,7 +91,12 @@
                 <h6 class="m-0 fw-bold text-primary"><i class="fas fa-info-circle me-2"></i> Ringkasan Sistem</h6>
             </div>
             <div class="card-body">
-                <p class="text-muted small">Sistem Informasi Database Sumber Daya Air (SI SDA) menyediakan data terintegrasi mencakup Irigasi, Embung, Bendungan, serta Sungai/DAS secara real-time.</p>
+                <p class="text-muted small mb-3">Sistem Informasi Database Sumber Daya Air (SI SDA) menyediakan data terintegrasi mencakup Daerah Irigasi, Embung, Bendungan, Paket Pekerjaan, Perencanaan, dan Realisasi secara terpadu.</p>
+                @can('view-admin-monitoring')
+                    <a href="{{ route('admin.monitoring.index') }}" class="btn btn-primary w-100">
+                        <i class="fas fa-chart-pie me-1" aria-hidden="true"></i> Buka Pemantauan Keseluruhan Admin
+                    </a>
+                @endcan
             </div>
         </div>
     </div>
@@ -186,22 +134,7 @@
                 return Promise.resolve(window.Chart);
             }
 
-            return new Promise(function (resolve, reject) {
-                const script = document.createElement('script');
-                script.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js';
-                script.onload = function () {
-                    if (window.Chart) {
-                        resolve(window.Chart);
-                    } else {
-                        reject(new Error('Chart.js tidak tersedia setelah dimuat.'));
-                    }
-                };
-                script.onerror = function () {
-                    script.remove();
-                    reject(new Error('Chart.js gagal dimuat.'));
-                };
-                document.head.appendChild(script);
-            });
+            return Promise.reject(new Error('Chart.js lokal tidak tersedia.'));
         }
 
         async function loadChart() {
@@ -250,7 +183,7 @@
                         datasets: [{
                             label: 'Jumlah Unit Infrastruktur',
                             data: payload.values,
-                            backgroundColor: ['#198754', '#ffc107', '#fd7e14', '#dc3545'],
+                            backgroundColor: ['#0f8a4b', '#d89f12', '#f97316', '#c81e3a'],
                             borderWidth: 0,
                         }],
                     },

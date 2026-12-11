@@ -4,16 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dokumen Daerah Irigasi</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    @vite('resources/css/theme.css')
     <style>
-        body { font-family: Arial, sans-serif; background-color: #fff; color: #1f2937; font-size: 11px; }
+        body { font-family: Arial, sans-serif; background-color: #fff; color: #13223d; font-size: 11px; }
         @media print { .no-print { display: none !important; } body { margin: 12mm !important; padding: 0 !important; } }
-        .header { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #0d6efd; padding-bottom: 12px; margin-bottom: 20px; }
+        .header { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #1b3f8b; padding-bottom: 12px; margin-bottom: 20px; }
         .p-logo { width: auto; height: 56px; flex: 0 0 auto; object-fit: contain; }
         .title-wrap { flex: 1; text-align: center; }
         .print-date { font-size: 11px; font-weight: bold; }
         .record-title { text-align: center; font-size: 15px; margin: 18px 0 12px; }
-        .section-title { font-size: 12px; margin: 16px 0 5px; padding: 5px 7px; color: #12345a; background: #eaf1f8; border-left: 3px solid #0d6efd; page-break-after: avoid; }
+        .section-title { font-size: 12px; margin: 16px 0 5px; padding: 5px 7px; color: #10265c; background: #ebf1fc; border-left: 3px solid #1b3f8b; page-break-after: avoid; }
         .report-table { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
         .report-table, .report-table th, .report-table td { border: 1px solid #64748b; }
         .report-table th, .report-table td { padding: 5px 7px; text-align: left; vertical-align: top; }

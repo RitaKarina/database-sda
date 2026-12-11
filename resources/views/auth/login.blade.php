@@ -59,10 +59,10 @@
                                 >
                                     <i class="fa-regular fa-eye" aria-hidden="true"></i>
                                 </button>
-                                @error('password')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
                             </div>
+                            @error('password')
+                                <div class="invalid-feedback d-block">{{ $message }}</div>
+                            @enderror
                         </div>
 
                         <button type="submit" class="btn btn-sda btn-lg w-100 rounded-pill">

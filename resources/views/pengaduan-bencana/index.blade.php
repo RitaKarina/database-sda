@@ -21,11 +21,11 @@
         <div class="card-body">
             <form method="GET" action="{{ route('admin.pengaduan-bencana.index') }}" class="row g-2">
                 <div class="col-md">
-                    <label class="visually-hidden" for="search">Cari pengaduan</label>
+                    <label class="form-label fw-semibold" for="search">Cari pengaduan</label>
                     <input type="search" name="search" id="search" value="{{ request('search') }}" class="form-control" placeholder="Cari nama atau kontak">
                 </div>
                 <div class="col-md-3">
-                    <label class="visually-hidden" for="status">Filter status</label>
+                    <label class="form-label fw-semibold" for="status">Filter status</label>
                     <select name="status" id="status" class="form-select">
                         <option value="">Semua status</option>
                         @foreach (\App\Models\PengaduanBencana::STATUSES as $status)
@@ -81,7 +81,7 @@
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-sm btn-outline-danger" title="Hapus" aria-label="Hapus pengaduan">
-                                            <i class="bi bi-trash" aria-hidden="true"></i>
+                                            <i class="fas fa-trash" aria-hidden="true"></i>
                                         </button>
                                     </form>
                                 </div>

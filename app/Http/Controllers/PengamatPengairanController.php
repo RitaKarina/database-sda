@@ -135,6 +135,7 @@ class PengamatPengairanController extends Controller
 
     private function clearPengamatCache(): void
     {
-        Cache::flush();
+        $version = (int) Cache::get('pengamat-pengairan:version', 1);
+        Cache::forever('pengamat-pengairan:version', $version + 1);
     }
 }

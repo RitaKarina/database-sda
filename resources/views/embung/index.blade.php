@@ -10,15 +10,20 @@
 <div class="container-fluid py-4 embung-page">
     <x-admin.page-header
         title="Data Embung & Tampungan Air"
+        description="Daftar embung dan tampungan air beserta lokasi, fungsi, dan status publikasi."
         :print-url="route('embung.print-all', request()->only(['search', 'kabupaten_id']))"
         :add-url="route('embung.create')"
         add-label="Tambah Data"
-    />
+    >
+        <a href="{{ route('embung.export-all', request()->only(['search', 'kabupaten_id', 'status_fungsi'])) }}" class="btn btn-outline-success px-3 rounded-3">
+            <i class="fas fa-file-excel me-1" aria-hidden="true"></i> Ekspor Excel
+        </a>
+    </x-admin.page-header>
 
     @if (session('success'))
         <div class="alert alert-success alert-dismissible fade show" role="alert">
             {{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
         </div>
     @endif
 
@@ -26,11 +31,11 @@
         <div class="card-body p-3 border-bottom d-print-none">
             <form action="{{ route('embung.index') }}" method="GET" class="row g-2">
                 <div class="col-12 col-md-5">
-                    <label for="embung-search" class="visually-hidden">Cari nama embung</label>
+                    <label for="embung-search" class="form-label fw-semibold">Cari nama embung</label>
                     <input type="text" id="embung-search" name="search" class="form-control" placeholder="Cari nama embung..." value="{{ request('search') }}">
                 </div>
                 <div class="col-12 col-md-4">
-                    <label for="embung-kabupaten" class="visually-hidden">Filter kabupaten</label>
+                    <label for="embung-kabupaten" class="form-label fw-semibold">Filter kabupaten</label>
                     <select id="embung-kabupaten" name="kabupaten_id" class="form-select">
                         <option value="">-- Semua Kabupaten --</option>
                         @foreach ($kabupatens as $kabupaten)
@@ -39,7 +44,7 @@
                     </select>
                 </div>
                 <div class="col-12 col-md-3">
-                    <label for="embung-status-fungsi" class="visually-hidden">Filter status fungsi</label>
+                    <label for="embung-status-fungsi" class="form-label fw-semibold">Filter status fungsi</label>
                     <select id="embung-status-fungsi" name="status_fungsi" class="form-select">
                         <option value="">-- Semua Status Fungsi --</option>
                         @foreach (['Aktif', 'Tidak Aktif'] as $statusFungsi)
@@ -52,7 +57,7 @@
                         <i class="fas fa-search me-1"></i> Cari
                     </button>
                     <a href="{{ route('embung.index') }}" class="btn btn-outline-secondary px-3 rounded-3" title="Reset Filter" aria-label="Reset Filter">
-                        <i class="fas fa-undo"></i>
+                        <i class="fas fa-undo me-1" aria-hidden="true"></i> Reset
                     </a>
                 </div>
             </form>
@@ -121,8 +126,9 @@
                                     :view-url="route('embung.show', $item)"
                                     :edit-url="route('embung.edit', $item)"
                                     :print-url="route('embung.print', $item)"
+                                    :export-url="route('embung.export', $item->id)"
                                     :delete-url="route('embung.destroy', $item)"
-                                    delete-confirm="Yakin hapus data ini?"
+                                    delete-confirm="Apakah Anda yakin ingin menghapus data ini?"
                                 />
                             </td>
                         </tr>

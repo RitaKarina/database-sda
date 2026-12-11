@@ -2,9 +2,12 @@
     <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
         <h6 class="m-0 fw-bold text-primary"><i class="fas fa-briefcase me-2"></i>Paket Pekerjaan per Tahun</h6>
         @if ($paketPekerjaanByYear->isNotEmpty())
-            <div class="input-group input-group-sm" style="max-width: 260px">
-                <label class="input-group-text" for="package-year-search"><i class="fas fa-search"></i></label>
+            <div>
+                <label class="form-label fw-semibold mb-1" for="package-year-search">Cari nama paket</label>
+            <div class="input-group" style="max-width: 260px">
+                <span class="input-group-text"><i class="fas fa-search" aria-hidden="true"></i></span>
                 <input type="search" id="package-year-search" class="form-control" placeholder="Cari nama paket..." aria-label="Cari nama Paket Pekerjaan">
+            </div>
             </div>
         @endif
     </div>

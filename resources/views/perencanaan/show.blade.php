@@ -4,8 +4,8 @@
 
 @section('content')
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-    <h4 class="mb-0">{{ $perencanaan->usulan_kegiatan }}</h4>
-    <div class="d-flex gap-2">
+    <h1 class="admin-page-title mb-0">{{ $perencanaan->usulan_kegiatan }}</h1>
+    <div class="d-flex flex-wrap gap-2">
         <a href="{{ route('perencanaan.edit', $perencanaan) }}" class="btn btn-warning btn-sm"><i class="fas fa-edit me-1"></i>Edit</a>
         <a href="{{ route('perencanaan.print', $perencanaan) }}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm"><i class="fas fa-print me-1"></i>Cetak</a>
         <a href="{{ route('perencanaan.index') }}" class="btn btn-outline-secondary btn-sm">Kembali</a>
@@ -18,6 +18,7 @@
 
 <div class="card border-0 shadow-sm">
     <div class="card-body">
+        <div class="table-responsive">
         <table class="table table-borderless">
             <tr><th style="width: 30%">Usulan Kegiatan</th><td>{{ $perencanaan->usulan_kegiatan }}</td></tr>
             <tr><th>Sumber Dana</th><td>{{ $perencanaan->sumber_dana ?: '-' }}</td></tr>
@@ -47,6 +48,7 @@
                 </tr>
             @endforeach
         </table>
+        </div>
     </div>
 </div>
 @endsection

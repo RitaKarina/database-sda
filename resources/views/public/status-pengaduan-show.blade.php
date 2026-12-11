@@ -3,9 +3,9 @@
 @section('title', 'Status Tiket Pengaduan')
 
 @section('content')
-    <main class="container py-5" style="max-width: 900px">
+    <div class="container py-5" style="max-width: 900px">
         <a href="{{ route('public.status-pengaduan') }}" class="text-decoration-none">&laquo; Kembali</a>
-        <h1 class="h3 fw-bold mt-3">Riwayat Status Pengaduan #{{ $pengaduanBencana->id }}</h1>
+        <h1 class="h3 fw-bold mt-3">Riwayat Status Pengaduan {{ $pengaduanBencana->kode_tiket }}</h1>
 
         <div class="card border-0 shadow-sm mt-4">
             <div class="card-body">
@@ -30,7 +30,7 @@
                             <p class="mb-1"><strong>Penjelasan progres:</strong> {{ $tanggapan->penjelasan_progres }}</p>
                         @endif
                         @if ($tanggapan->progres_persen !== null)
-                            <div class="progress" style="height: 8px"><div class="progress-bar" style="width: {{ $tanggapan->progres_persen }}%"></div></div>
+                            <div class="progress" style="height: 8px" role="progressbar" aria-label="Progres {{ $tanggapan->progres_persen }} persen" aria-valuenow="{{ $tanggapan->progres_persen }}" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar" style="width: {{ $tanggapan->progres_persen }}%"></div></div>
                             <small class="text-secondary">{{ $tanggapan->progres_persen }}%</small>
                         @endif
                     </div>
@@ -39,5 +39,5 @@
                 <div class="alert alert-secondary">Belum ada tanggapan.</div>
             @endforelse
         </div>
-    </main>
+    </div>
 @endsection

@@ -2,24 +2,30 @@
     'viewUrl' => null,
     'editUrl' => null,
     'printUrl' => null,
+    'exportUrl' => null,
     'deleteUrl' => null,
-    'deleteConfirm' => 'Yakin ingin menghapus data ini?',
+    'deleteConfirm' => 'Apakah Anda yakin ingin menghapus data ini?',
 ])
 
 <div class="btn-group btn-group-sm" role="group" aria-label="Aksi">
     @if ($viewUrl)
         <a href="{{ $viewUrl }}" class="btn btn-outline-info" title="Lihat" aria-label="Lihat">
-            <i class="bi bi-eye" aria-hidden="true"></i>
+            <i class="fas fa-eye" aria-hidden="true"></i>
         </a>
     @endif
     @if ($editUrl)
         <a href="{{ $editUrl }}" class="btn btn-outline-secondary" title="Ubah" aria-label="Ubah">
-            <i class="bi bi-pencil" aria-hidden="true"></i>
+            <i class="fas fa-pen" aria-hidden="true"></i>
         </a>
     @endif
     @if ($printUrl)
         <a href="{{ $printUrl }}" target="_blank" rel="noopener" class="btn btn-outline-dark" title="Cetak" aria-label="Cetak">
-            <i class="bi bi-printer" aria-hidden="true"></i>
+            <i class="fas fa-print" aria-hidden="true"></i>
+        </a>
+    @endif
+    @if ($exportUrl)
+        <a href="{{ $exportUrl }}" class="btn btn-outline-success" title="Ekspor Excel" aria-label="Ekspor Excel">
+            <i class="fas fa-file-excel" aria-hidden="true"></i>
         </a>
     @endif
     @if ($deleteUrl)
@@ -27,7 +33,7 @@
             @csrf
             @method('DELETE')
             <button type="submit" class="btn btn-outline-danger rounded-0 rounded-end" title="Hapus" aria-label="Hapus">
-                <i class="bi bi-trash" aria-hidden="true"></i>
+                <i class="fas fa-trash" aria-hidden="true"></i>
             </button>
         </form>
     @endif

@@ -9,14 +9,15 @@
 @endphp
 <div class="card border-0 shadow-sm mb-4">
     <div class="card-body">
-        <h5 class="text-primary fw-bold mb-3"><i class="bi bi-graph-up me-2"></i>Riwayat IKSI</h5>
+        <h5 class="text-primary fw-bold mb-3"><i class="fas fa-chart-line me-2"></i>Riwayat IKSI</h5>
         <div class="row g-4">
             <div class="col-lg-6">
                 <label for="iksi" class="form-label fw-semibold">IKSI</label>
-                <input type="number" min="0" max="100" step="0.01" name="iksi" id="iksi" class="form-control mb-3" value="{{ old('iksi', isset($di) ? $di->iksi : null) }}">
+                <input type="number" min="0" max="100" step="0.01" name="iksi" id="iksi" class="form-control @error('iksi') is-invalid @enderror mb-1" value="{{ old('iksi', isset($di) ? $di->iksi : null) }}">
                 @error('iksi')
-                    <div class="text-danger small mb-2">{{ $message }}</div>
+                    <div class="invalid-feedback d-block mb-2">{{ $message }}</div>
                 @enderror
+                <div class="mb-3"></div>
                 <div class="table-responsive border rounded" style="max-height: 390px;">
                     <table class="table table-sm table-striped align-middle mb-0">
                         <thead class="table-light sticky-top">
@@ -27,9 +28,9 @@
                                 <tr>
                                     <th scope="row">{{ $year }}</th>
                                     <td>
-                                        <input type="number" min="0" max="100" step="0.01" name="iksi_riwayat[{{ $year }}]" value="{{ $iksiHistoryValues[$year] ?? $iksiHistoryValues[(string) $year] ?? '' }}" class="form-control form-control-sm iksi-history-input" aria-label="Nilai IKSI tahun {{ $year }}">
+                                        <input type="number" min="0" max="100" step="0.01" name="iksi_riwayat[{{ $year }}]" value="{{ $iksiHistoryValues[$year] ?? $iksiHistoryValues[(string) $year] ?? '' }}" class="form-control form-control-sm iksi-history-input @error("iksi_riwayat.$year") is-invalid @enderror" aria-label="Nilai IKSI tahun {{ $year }}">
                                         @error("iksi_riwayat.$year")
-                                            <div class="text-danger small">{{ $message }}</div>
+                                            <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </td>
                                 </tr>

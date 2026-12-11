@@ -27,8 +27,9 @@ class PublicController extends Controller
             return response()->json(['pengamat' => []]);
         }
 
+        $cacheVersion = (int) Cache::get('pengamat-pengairan:version', 1);
         $pengamat = Cache::remember(
-            'pengamat-pengairan:'.sha1($kabupaten.'|'.$kecamatan),
+            'pengamat-pengairan:v'.$cacheVersion.':'.sha1($kabupaten.'|'.$kecamatan),
             now()->addMinutes(5),
             function () use ($kabupaten, $kecamatan): array {
                 return PengamatPengairan::query()
@@ -110,17 +111,37 @@ class PublicController extends Controller
     public function checkTicket(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'nomor_tiket' => ['required', 'regex:/^\d+$/'],
+            'nomor_tiket' => ['required', 'string', 'max:32', 'regex:/^#?[A-Za-z0-9\-]{6,32}$/'],
+        ], [
+            'nomor_tiket.regex' => 'Format kode tiket tidak valid. Contoh: ADU-7K3M9P2X.',
         ]);
 
+        $kodeTiket = strtoupper(ltrim(trim($validated['nomor_tiket']), '#'));
+        $pengaduan = PengaduanBencana::query()
+            ->where('kode_tiket', $kodeTiket)
+            ->first();
+
+        if ($pengaduan === null) {
+            return redirect()
+                ->route('public.status-pengaduan')
+                ->withInput()
+                ->withErrors([
+                    'nomor_tiket' => 'Kode tiket tidak ditemukan. Periksa kembali kode tiket Anda.',
+                ]);
+        }
+
         return redirect()->route('public.status-pengaduan.show', [
-            'pengaduanBencana' => (int) $validated['nomor_tiket'],
+            'kodeTiket' => $pengaduan->kode_tiket,
         ]);
     }
 
-    public function showTicket(PengaduanBencana $pengaduanBencana): View
+    public function showTicket(string $kodeTiket): View
     {
-        $pengaduanBencana->load('tanggapans');
+        $normalized = strtoupper(trim($kodeTiket));
+        $pengaduanBencana = PengaduanBencana::query()
+            ->where('kode_tiket', $normalized)
+            ->with('tanggapans')
+            ->firstOrFail();
 
         return view('public.status-pengaduan-show', compact('pengaduanBencana'));
     }

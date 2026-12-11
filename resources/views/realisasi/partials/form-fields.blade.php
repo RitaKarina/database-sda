@@ -19,12 +19,12 @@
     $sisaAnggaran = $anggaran > 0 ? $anggaran - $totalRealisasi : null;
 @endphp
 
-<x-admin.form-section title="Informasi Realisasi" icon="graph-up-arrow">
+<x-admin.form-section title="Informasi Realisasi" icon="chart-line">
     <div class="row g-3">
         <div class="col-md-8">
-            <label for="sub_kegiatan_id" class="form-label fw-semibold">Pilih Sub Kegiatan</label>
+            <label for="sub_kegiatan_id" class="form-label fw-semibold">Pilih Paket Pekerjaan</label>
             <select name="sub_kegiatan_id" id="sub_kegiatan_id" class="form-select" required>
-                <option value="">-- Pilih Sub Kegiatan --</option>
+                <option value="">-- Pilih Paket Pekerjaan --</option>
                 @foreach ($subKegiatans as $subKegiatan)
                     <option value="{{ $subKegiatan->id }}" {{ (string) old('sub_kegiatan_id', $realisasi?->sub_kegiatan_id ?? $presetSubKegiatanId) === (string) $subKegiatan->id ? 'selected' : '' }}>
                         {{ $subKegiatan->nama_sub_kegiatan }} (Tahun {{ $subKegiatan->tahun_anggaran }})
@@ -51,7 +51,7 @@
     </div>
 </x-admin.form-section>
 
-<x-admin.form-section title="Realisasi Keuangan per Triwulan" icon="calendar3">
+<x-admin.form-section title="Realisasi Keuangan per Triwulan" icon="calendar-days">
     <div class="row g-3">
         @foreach ([1, 2, 3, 4] as $triwulan)
             <div class="col-12 col-lg-6">
@@ -62,7 +62,7 @@
                     </div>
                     <div class="row g-2">
                         @foreach (range(($triwulan - 1) * 3 + 1, $triwulan * 3) as $month)
-                            <div class="col-4">
+                            <div class="col-12 col-sm-4">
                                 <label for="realisasi-bulanan-{{ $month }}" class="form-label small fw-semibold mb-1">
                                     {{ \App\Models\RealisasiKeuanganBulanan::NAMA_BULAN[$month] }}
                                 </label>

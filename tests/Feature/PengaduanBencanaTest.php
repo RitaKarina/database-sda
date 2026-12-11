@@ -50,7 +50,7 @@ class PengaduanBencanaTest extends TestCase
         $pengaduanBencana = PengaduanBencana::query()->firstOrFail();
         $response->assertRedirect(route('pengaduan-bencana.create'))
             ->assertSessionHas('success')
-            ->assertSessionHas('ticket', $pengaduanBencana->id);
+            ->assertSessionHas('ticket', $pengaduanBencana->kode_tiket);
 
         $this->assertDatabaseHas('pengaduan_bencanas', [
             'id' => $pengaduanBencana->id,
@@ -424,7 +424,7 @@ class PengaduanBencanaTest extends TestCase
 
         $this->get(route('admin.pengaduan-bencana.index'))
             ->assertOk()
-            ->assertSee('bi bi-trash', false)
+            ->assertSee('fas fa-trash', false)
             ->assertSee('btn btn-sm btn-outline-danger', false)
             ->assertSee('title="Hapus"', false)
             ->assertSee('aria-label="Hapus pengaduan"', false)
@@ -434,7 +434,7 @@ class PengaduanBencanaTest extends TestCase
 
         $this->get(route('admin.pengaduan-bencana.show', $pengaduanBencana))
             ->assertOk()
-            ->assertSee('bi bi-trash', false)
+            ->assertSee('fas fa-trash', false)
             ->assertSee('btn btn-sm btn-outline-danger', false)
             ->assertSee('aria-label="Hapus pengaduan"', false)
             ->assertSee($confirmation);

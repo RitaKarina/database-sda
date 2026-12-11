@@ -11,11 +11,9 @@
 
 @once
     @push('head')
-        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
         @vite('resources/css/sda-map.css')
     @endpush
     @push('scripts')
-        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
         @vite('resources/js/sda-map.js')
     @endpush
 @endonce
@@ -43,7 +41,7 @@
             Kembali ke NTB
         </button>
         <button class="sda-map-button sda-map-fullscreen" type="button" aria-label="Layar penuh">
-            <i class="bi bi-arrows-fullscreen" aria-hidden="true"></i>
+            <i class="fas fa-expand" aria-hidden="true"></i>
         </button>
     </div>
     <div class="sda-map-loading" role="status">

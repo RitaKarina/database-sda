@@ -4,6 +4,7 @@
 <div class="container-fluid py-4">
     <x-admin.page-header
         title="Data Daerah Irigasi"
+        description="Daftar daerah irigasi beserta luas, nilai IKSI, dan status publikasi."
         :print-url="route('daerah-irigasi.print-all')"
         :add-url="route('daerah-irigasi.create')"
     />
@@ -11,11 +12,35 @@
     @if (session('success'))
         <div class="alert alert-success alert-dismissible fade show" role="alert">
             {{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
         </div>
     @endif
 
     <x-admin.table-card>
+        <x-slot:header>
+            <form action="{{ route('daerah-irigasi.index') }}" method="GET" class="row g-2">
+                <div class="col-12 col-md-5">
+                    <label for="di-search" class="form-label fw-semibold">Cari nama daerah irigasi</label>
+                    <input type="text" id="di-search" name="search" class="form-control" placeholder="Cari nama daerah irigasi..." value="{{ request('search') }}">
+                </div>
+                <div class="col-12 col-md-4">
+                    <label for="di-status-publikasi" class="form-label fw-semibold">Filter status publikasi</label>
+                    <select id="di-status-publikasi" name="status_publikasi" class="form-select">
+                        <option value="">Semua Status Publikasi</option>
+                        <option value="publik" @selected(request('status_publikasi') === 'publik')>Publik</option>
+                        <option value="draft" @selected(request('status_publikasi') === 'draft')>Draft</option>
+                    </select>
+                </div>
+                <div class="col-12 col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary px-3 rounded-3 flex-grow-1">
+                        <i class="fas fa-search me-1"></i> Cari
+                    </button>
+                    <a href="{{ route('daerah-irigasi.index') }}" class="btn btn-outline-secondary px-3 rounded-3" title="Reset Filter" aria-label="Reset Filter">
+                        <i class="fas fa-undo me-1" aria-hidden="true"></i> Reset
+                    </a>
+                </div>
+            </form>
+        </x-slot:header>
                 <table class="table table-hover align-middle mb-0">
                     <thead class="bg-light text-center align-middle">
                         <tr>

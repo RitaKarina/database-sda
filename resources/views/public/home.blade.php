@@ -3,19 +3,19 @@
 @section('title', 'Informasi Publik Sumber Daya Air')
 
 @section('navigation')
-    <a class="d-none d-md-inline" href="#explore">Jelajahi</a>
+    <a href="#explore">Jelajahi</a>
     <a href="{{ route('pengaduan-bencana.create') }}" class="btn btn-outline-danger rounded-pill px-3">
         <i class="fa-solid fa-triangle-exclamation me-1" aria-hidden="true"></i>Pengaduan Bencana
     </a>
 @endsection
 
 @section('content')
-    <section class="hero public-home-hero py-5 py-lg-6">
+    <section class="hero public-home-hero py-5 py-lg-6" style="--hero-bg-image: url('{{ asset('images/hero-bg.jpg') }}')">
         <div class="container hero-content py-lg-4">
             <div class="row align-items-center gy-4">
-                <div class="col-lg-8">
+                <div class="col-lg-9">
                     <div class="eyebrow mb-3">Dinas PUPR Provinsi Nusa Tenggara Barat</div>
-                    <h1 class="fw-black mb-3 text-uppercase">SUMBER DAYA AIR</h1>
+                    <h1 class="fw-bold mb-3">Sumber Daya Air</h1>
                     <p class="lead mb-4">
                         Portal informasi publik untuk memantau data sumber daya air, daerah irigasi, embung,
                         dan infrastruktur air strategis di wilayah Provinsi Nusa Tenggara Barat.
@@ -28,13 +28,6 @@
                             <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
                             Data publik terverifikasi
                         </span>
-                    </div>
-                </div>
-                <div class="col-lg-4 d-none d-lg-flex justify-content-center">
-                    <div class="hero-visual" aria-hidden="true">
-                        <div class="hero-bubble"></div>
-                        <div class="hero-bubble"></div>
-                        <div class="hero-bubble"></div>
                     </div>
                 </div>
             </div>
@@ -113,6 +106,7 @@
                             </div>
                         </div>
                     @else
+                        <p class="table-scroll-hint d-md-none">Geser tabel untuk melihat kolom lainnya.</p>
                         <div class="detail-table-wrap">
                             <table class="table table-modern align-middle mb-0">
                                 <thead>
@@ -208,6 +202,7 @@
                             </div>
                         </div>
                     @else
+                        <p class="table-scroll-hint d-md-none">Geser tabel untuk melihat kolom lainnya.</p>
                         <div class="detail-table-wrap">
                             <table class="table table-modern align-middle mb-0">
                                 <thead>

@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="container-fluid py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <div>
             <h1 class="h3 fw-bold mb-1">Pengamat Kewenangan</h1>
             <p class="text-secondary mb-0">Daftar pengamat pengairan dan penetapan kecamatan yang ditangani.</p>
@@ -15,10 +15,25 @@
     </div>
 
     @if (session('success'))
-        <div class="alert alert-success">{{ session('success') }}</div>
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            {{ session('success') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+        </div>
     @endif
 
-    <div class="collapse mb-4" id="pengamat-form">
+    @if ($errors->any())
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <strong>Terjadi kesalahan input:</strong>
+            <ul class="mb-0 mt-2">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+        </div>
+    @endif
+
+    <div class="collapse @if($errors->any()) show @endif mb-4" id="pengamat-form">
         <div class="card border-0 shadow-sm">
             <div class="card-body">
                 <form method="POST" action="{{ route('admin.pengamat-pengairan.store') }}">
@@ -36,16 +51,19 @@
                 <div class="card-body">
                     <form method="GET" class="row g-2">
                         <div class="col-md">
-                            <input type="search" name="search" value="{{ request('search') }}" class="form-control" placeholder="Cari nama wilayah atau pengamat">
+                            <label for="pengamat-search" class="form-label fw-semibold">Cari nama wilayah atau pengamat</label>
+                            <input type="search" name="search" id="pengamat-search" value="{{ request('search') }}" class="form-control" placeholder="Cari nama wilayah atau pengamat">
                         </div>
                         <div class="col-md-4">
-                            <select name="filter" class="form-select">
+                            <label for="pengamat-filter" class="form-label fw-semibold">Filter pengamat</label>
+                            <select name="filter" id="pengamat-filter" class="form-select">
                                 <option value="">Semua pengamat</option>
                                 <option value="belum-terpetakan" @selected(request('filter') === 'belum-terpetakan')>Belum terpetakan</option>
                             </select>
                         </div>
-                        <div class="col-auto">
+                        <div class="col-auto d-flex align-items-end gap-2">
                             <button class="btn btn-outline-primary">Filter</button>
+                            <a href="{{ route('admin.pengamat-pengairan.index') }}" class="btn btn-outline-secondary">Reset</a>
                         </div>
                     </form>
                 </div>
@@ -98,7 +116,7 @@
                                 <form method="POST" action="{{ route('admin.pengamat-pengairan.destroy', $pengamat) }}" class="d-inline" onsubmit="return confirm('Hapus pengamat ini?')">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Hapus"><i class="fas fa-trash"></i></button>
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Hapus" aria-label="Hapus pengamat"><i class="fas fa-trash" aria-hidden="true"></i></button>
                                 </form>
                             </td>
                         </tr>

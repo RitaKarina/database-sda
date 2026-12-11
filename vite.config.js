@@ -5,7 +5,7 @@ export default defineConfig({
     plugins: [
         laravel({
             input: [
-                'resources/sass/app.scss',
+                'resources/css/theme.css',
                 'resources/js/app.js',
                 'resources/css/sda-map.css',
                 'resources/js/sda-map.js',
