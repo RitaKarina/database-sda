@@ -2,21 +2,25 @@
 
 @section('content')
 <div class="container-fluid py-4">
-    <!-- FontAwesome CDN -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    @if (session('success'))
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            {{ session('success') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+        </div>
+    @endif
 
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h5 class="fw-bold text-dark mb-0">
-            <i class="fas fa-water text-primary me-2"></i> Detail Daerah Irigasi: {{ $di->nama_di }}
-        </h5>
-        <div>
-            <a href="{{ route('daerah-irigasi.edit', $di->id) }}" class="btn btn-warning btn-sm me-1">
-                <i class="fas fa-edit me-1"></i> Edit Data
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h1 class="admin-page-title fw-bold text-dark mb-0">
+            <i class="fas fa-water text-primary me-2" aria-hidden="true"></i> Detail Daerah Irigasi: {{ $di->nama_di }}
+        </h1>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ route('daerah-irigasi.edit', $di->id) }}" class="btn btn-warning">
+                <i class="fas fa-edit me-1" aria-hidden="true"></i> Edit Data
             </a>
-            <a href="{{ route('daerah-irigasi.print', $di->id) }}" target="_blank" class="btn btn-secondary btn-sm me-1">
-                <i class="fas fa-print me-1"></i> Cetak PDF
+            <a href="{{ route('daerah-irigasi.print', $di->id) }}" target="_blank" rel="noopener" class="btn btn-secondary">
+                <i class="fas fa-print me-1" aria-hidden="true"></i> Cetak PDF
             </a>
-            <a href="{{ route('daerah-irigasi.index') }}" class="btn btn-outline-secondary btn-sm">
+            <a href="{{ route('daerah-irigasi.index') }}" class="btn btn-outline-secondary">
                 <i class="fas fa-arrow-left me-1"></i> Kembali
             </a>
         </div>

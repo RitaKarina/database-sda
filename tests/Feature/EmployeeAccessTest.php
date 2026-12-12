@@ -36,7 +36,7 @@ class EmployeeAccessTest extends TestCase
         $response = $this->get(route('public.home'));
 
         $response->assertOk()
-            ->assertSee('SUMBER DAYA AIR')
+            ->assertSee('Sumber Daya Air')
             ->assertSee('DI Uji Publik')
             ->assertSee('Kabupaten Uji')
             ->assertSee('125,50 ha')

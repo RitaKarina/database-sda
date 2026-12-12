@@ -110,7 +110,7 @@
                                 <div class="small mt-1"><strong>Penjelasan progres:</strong> {{ $tanggapan->penjelasan_progres }}</div>
                             @endif
                             @if ($tanggapan->progres_persen !== null)
-                                <div class="progress mt-2" style="height: 8px">
+                                <div class="progress mt-2" style="height: 8px" role="progressbar" aria-label="Progres {{ $tanggapan->progres_persen }} persen" aria-valuenow="{{ $tanggapan->progres_persen }}" aria-valuemin="0" aria-valuemax="100">
                                     <div class="progress-bar" style="width: {{ $tanggapan->progres_persen }}%"></div>
                                 </div>
                                 <div class="small text-secondary">{{ $tanggapan->progres_persen }}%</div>
@@ -150,7 +150,7 @@
                         <div class="mb-3">
                             <label for="progres_persen" class="form-label">Progres (%)</label>
                             <input type="range" name="progres_persen" id="progres_persen" min="0" max="100" value="{{ old('progres_persen', $pengaduanBencana->tanggapans->first()?->progres_persen ?? 0) }}" class="form-range" oninput="this.nextElementSibling.value=this.value">
-                            <output class="small text-secondary">{{ old('progres_persen', $pengaduanBencana->tanggapans->first()?->progres_persen ?? 0) }}%</output>
+                            <output class="small text-secondary" for="progres_persen">{{ old('progres_persen', $pengaduanBencana->tanggapans->first()?->progres_persen ?? 0) }}%</output>
                         </div>
                         <div class="form-check mb-3">
                             <input type="checkbox" name="konfirmasi_undur_progress" value="1" id="konfirmasi_undur_progress" class="form-check-input">
@@ -202,7 +202,7 @@
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="btn btn-sm btn-outline-danger" title="Hapus" aria-label="Hapus pengaduan">
-                            <i class="bi bi-trash" aria-hidden="true"></i>
+                            <i class="fas fa-trash" aria-hidden="true"></i>
                         </button>
                     </form>
                 </div>

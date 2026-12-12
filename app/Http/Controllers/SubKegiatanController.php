@@ -28,7 +28,7 @@ class SubKegiatanController extends Controller
             $query->where('tahun_anggaran', $request->tahun_anggaran);
         }
 
-        $subKegiatans = $query->latest()->get();
+        $subKegiatans = $query->latest()->paginate(10)->withQueryString();
 
         return view('sub_kegiatan.index', compact('subKegiatans'));
     }
@@ -59,7 +59,7 @@ class SubKegiatanController extends Controller
             throw $exception;
         }
 
-        return redirect()->route('sub-kegiatan.show', $subKegiatan)
+        return redirect()->route($this->routePrefix($request).'.show', $subKegiatan)
             ->with('success', 'Data Paket Pekerjaan berhasil ditambahkan!');
     }
 
@@ -104,11 +104,11 @@ class SubKegiatanController extends Controller
             $this->uploads->delete($oldPhotoPath);
         }
 
-        return redirect()->route('sub-kegiatan.show', $subKegiatan)
+        return redirect()->route($this->routePrefix($request).'.show', $subKegiatan)
             ->with('success', 'Data Paket Pekerjaan berhasil diperbarui!');
     }
 
-    public function destroy(SubKegiatan $subKegiatan): RedirectResponse
+    public function destroy(Request $request, SubKegiatan $subKegiatan): RedirectResponse
     {
         $photoPath = $subKegiatan->foto_path;
         $realisasiPhotoPaths = $subKegiatan->realisasis()
@@ -122,7 +122,7 @@ class SubKegiatanController extends Controller
             $this->uploads->delete($realisasiPhotoPath);
         }
 
-        return redirect()->route('sub-kegiatan.index')
+        return redirect()->route($this->routePrefix($request).'.index')
             ->with('success', 'Data Paket Pekerjaan berhasil dihapus!');
     }
 
@@ -163,7 +163,7 @@ class SubKegiatanController extends Controller
             'kabupaten.*' => ['string', 'distinct', Rule::in(array_keys($wilayahNtb))],
             'kecamatan' => 'nullable|array',
             'kecamatan.*' => ['string', 'distinct', Rule::in($availableKecamatan)],
-            'tahun_anggaran' => 'required|integer|digits:4',
+            'tahun_anggaran' => 'required|integer|digits:4|between:1900,2100',
             'pagu_anggaran' => 'required|numeric|min:0',
             'nilai_kontrak' => 'required|numeric|min:0',
             'kontraktor' => 'nullable|string|max:255',
@@ -199,6 +199,11 @@ class SubKegiatanController extends Controller
         unset($validated['kabupaten'], $validated['kecamatan'], $validated['foto'], $validated['hapus_foto']);
 
         return $validated;
+    }
+
+    private function routePrefix(Request $request): string
+    {
+        return $request->routeIs('sub-kegiatan.*') ? 'sub-kegiatan' : 'paket-pekerjaan';
     }
 
     /**

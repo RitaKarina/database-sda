@@ -6,6 +6,7 @@
 <div class="container-fluid py-4">
     <x-admin.page-header
         title="Data Perencanaan"
+        description="Daftar usulan perencanaan beserta tahun, sumber dana, dan dokumen pendukung."
         :add-url="route('perencanaan.create')"
         add-label="Tambah Data"
     />
@@ -13,7 +14,7 @@
 @if(session('success'))
     <div class="alert alert-success alert-dismissible fade show" role="alert">
         {{ session('success') }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
     </div>
 @endif
 
@@ -21,13 +22,16 @@
     <div class="card-body">
         <form action="{{ route('perencanaan.index') }}" method="GET" class="row g-2 mb-3">
             <div class="col-md-5">
-                <input type="text" name="search" class="form-control form-control-sm" placeholder="Cari usulan kegiatan / sumber dana..." value="{{ request('search') }}">
+                <label for="perencanaan-search" class="form-label fw-semibold">Cari usulan kegiatan</label>
+                <input type="text" name="search" id="perencanaan-search" class="form-control" placeholder="Cari usulan kegiatan / sumber dana..." value="{{ request('search') }}">
             </div>
             <div class="col-md-2">
-                <input type="number" name="tahun" class="form-control form-control-sm" placeholder="Filter Tahun" value="{{ request('tahun') }}">
+                <label for="perencanaan-tahun" class="form-label fw-semibold">Filter Tahun</label>
+                <input type="number" name="tahun" id="perencanaan-tahun" class="form-control" placeholder="Filter Tahun" value="{{ request('tahun') }}">
             </div>
             <div class="col-md-3">
-                <select name="sumber_dana" class="form-select form-select-sm" aria-label="Filter sumber dana">
+                <label for="perencanaan-sumber-dana" class="form-label fw-semibold">Filter sumber dana</label>
+                <select name="sumber_dana" id="perencanaan-sumber-dana" class="form-select" aria-label="Filter sumber dana">
                     <option value="">Semua Sumber Dana</option>
                     @foreach (\App\Models\Perencanaan::SUMBER_DANA_OPTIONS as $sumberDana)
                         <option value="{{ $sumberDana }}" @selected(request('sumber_dana') === $sumberDana)>{{ $sumberDana }}</option>
@@ -35,8 +39,8 @@
                 </select>
             </div>
             <div class="col-md-2 d-flex gap-1">
-                <button type="submit" class="btn btn-primary btn-sm w-100"><i class="fas fa-search me-1"></i> Cari</button>
-                <a href="{{ route('perencanaan.index') }}" class="btn btn-outline-secondary btn-sm" title="Reset"><i class="fas fa-undo"></i></a>
+                <button type="submit" class="btn btn-primary w-100"><i class="fas fa-search me-1" aria-hidden="true"></i> Cari</button>
+                <a href="{{ route('perencanaan.index') }}" class="btn btn-outline-secondary" title="Reset" aria-label="Reset"><i class="fas fa-undo" aria-hidden="true"></i><span class="ms-1">Reset</span></a>
             </div>
         </form>
     </div>

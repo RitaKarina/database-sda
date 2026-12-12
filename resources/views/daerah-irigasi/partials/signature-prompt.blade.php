@@ -1,3 +1,45 @@
+<style>
+    .signature-print-control button,
+    .signature-dialog-actions button {
+        min-height: 44px;
+        padding: 8px 14px;
+        border: 1px solid #1b3f8b;
+        border-radius: 8px;
+        background: #1b3f8b;
+        color: #fff;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    .signature-dialog-actions #close-signature-dialog {
+        background: #fff;
+        color: #1b3f8b;
+    }
+    .signature-dialog {
+        width: min(92vw, 480px);
+        border: 1px solid #dce4f0;
+        border-radius: 12px;
+        padding: 20px;
+        color: #13223d;
+    }
+    .signature-dialog::backdrop { background: rgb(16 38 92 / 45%); }
+    .signature-fields { display: grid; gap: 12px; margin-bottom: 16px; }
+    .signature-fields input {
+        width: 100%;
+        min-height: 44px;
+        box-sizing: border-box;
+        padding: 8px 10px;
+        border: 1px solid #c2cfe2;
+        border-radius: 8px;
+    }
+    .signature-dialog-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+    @media print {
+        @page { margin: 12mm; }
+        table { page-break-inside: auto; }
+        tr, img { page-break-inside: avoid; }
+        img { max-width: 100%; }
+    }
+</style>
 <div class="signature-print-control no-print">
     <button id="open-signature-dialog" type="button">Cetak / Simpan PDF</button>
 </div>

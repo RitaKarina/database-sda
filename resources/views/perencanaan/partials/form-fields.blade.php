@@ -1,4 +1,4 @@
-<x-admin.form-section title="Informasi Utama" icon="info-circle-fill">
+<x-admin.form-section title="Informasi Utama" icon="circle-info">
 <div class="row g-3">
     <div class="col-md-8">
         <label for="usulan_kegiatan" class="form-label fw-semibold">Usulan Kegiatan</label>
@@ -36,7 +36,7 @@
 </div>
 </x-admin.form-section>
 
-<x-admin.form-section title="Dokumen" icon="file-earmark-pdf">
+<x-admin.form-section title="Dokumen" icon="file-pdf">
     <div class="row g-3">
         @foreach ([
             'ded' => ['path' => 'dokumen_ded_path', 'name' => 'dokumen_ded_nama', 'label' => 'Dokumen DED'],

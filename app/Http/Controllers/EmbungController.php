@@ -8,7 +8,12 @@ use App\Services\PublicUploadService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
 class EmbungController extends Controller
@@ -31,11 +36,7 @@ class EmbungController extends Controller
             $query->where('status_fungsi', $request->input('status_fungsi'));
         }
 
-        if (in_array($request->input('status_fungsi'), ['Aktif', 'Tidak Aktif'], true)) {
-            $query->where('status_fungsi', $request->input('status_fungsi'));
-        }
-
-        $embungs = $query->latest()->paginate(10);
+        $embungs = $query->latest()->paginate(10)->withQueryString();
         $kabupatens = array_keys($this->wilayahNtb());
 
         return view('embung.index', compact('embungs', 'kabupatens'));
@@ -68,6 +69,42 @@ class EmbungController extends Controller
             ->findOrFail($id);
 
         return view('embung.print-detail', compact('embung'));
+    }
+
+    public function export(int $id): StreamedResponse
+    {
+        $embung = Embung::query()
+            ->with('daerahIrigasi')
+            ->findOrFail($id);
+
+        $slug = Str::slug($embung->nama_embung ?: 'embung-'.$embung->id);
+
+        return $this->streamEmbungSpreadsheet(
+            collect([$embung]),
+            "data-embung-{$slug}.xlsx",
+        );
+    }
+
+    public function exportAll(Request $request): StreamedResponse
+    {
+        $query = Embung::query()->with('daerahIrigasi');
+
+        if ($request->filled('search')) {
+            $query->where('nama_embung', 'like', '%'.$request->search.'%');
+        }
+
+        if ($request->filled('kabupaten_id')) {
+            $query->where('kabupaten', 'like', '%'.$request->kabupaten_id.'%');
+        }
+
+        if (in_array($request->input('status_fungsi'), ['Aktif', 'Tidak Aktif'], true)) {
+            $query->where('status_fungsi', $request->input('status_fungsi'));
+        }
+
+        return $this->streamEmbungSpreadsheet(
+            $query->latest()->get(),
+            'rekap-data-embung.xlsx',
+        );
     }
 
     public function create(): View
@@ -179,8 +216,8 @@ class EmbungController extends Controller
             'latitude' => 'nullable|numeric|between:-90,90',
             'longitude' => 'nullable|numeric|between:-180,180',
             'sumber_air' => 'nullable|string|max:255',
-            'tahun_pembangunan' => 'nullable|integer|min:0',
-            'tahun_op_terakhir' => 'nullable|integer|min:0',
+            'tahun_pembangunan' => 'nullable|integer|between:1900,2100',
+            'tahun_op_terakhir' => 'nullable|integer|between:1900,2100',
             'kondisi' => 'nullable|string|max:255',
             'status_fungsi' => 'nullable|string|in:Aktif,Tidak Aktif',
             'keterangan' => 'nullable|string',
@@ -207,6 +244,78 @@ class EmbungController extends Controller
         $validated['kecamatan'] = $this->joinLocationValues($validated['kecamatan'] ?? []);
 
         return $validated;
+    }
+
+    /**
+     * @param  Collection<int, Embung>  $embungs
+     */
+    private function streamEmbungSpreadsheet(Collection $embungs, string $filename): StreamedResponse
+    {
+        $spreadsheet = new Spreadsheet;
+        $worksheet = $spreadsheet->getActiveSheet();
+        $worksheet->setTitle('Data Embung');
+        $worksheet->fromArray([[
+            'No',
+            'Nama Embung',
+            'Nama D.I',
+            'Kabupaten / Kota',
+            'Kecamatan',
+            'Desa / Kelurahan',
+            'Volume Tampungan (m3)',
+            'Luas Layanan (Ha)',
+            'Panjang Saluran (m)',
+            'Tipe Konstruksi',
+            'Tahun Perencanaan',
+            'Sumber Air',
+            'Tahun Pembangunan',
+            'Tahun OP Terakhir',
+            'Kondisi',
+            'Status Fungsi',
+            'Status Publikasi',
+            'Latitude',
+            'Longitude',
+            'Keterangan',
+        ]]);
+
+        $rowIndex = 2;
+        foreach ($embungs->values() as $index => $embung) {
+            $worksheet->fromArray([[
+                $index + 1,
+                $embung->nama_embung,
+                $embung->daerahIrigasi?->nama_di ?? '-',
+                $embung->kabupaten ?: '-',
+                $embung->kecamatan ?: '-',
+                $embung->desa ?: '-',
+                $embung->volume_tampungan !== null ? (float) $embung->volume_tampungan : null,
+                $embung->luas_layanan !== null ? (float) $embung->luas_layanan : null,
+                $embung->panjang_saluran_m !== null ? (float) $embung->panjang_saluran_m : null,
+                $embung->tipe_konstruksi ?: '-',
+                $embung->tahun_perencanaan,
+                $embung->sumber_air ?: '-',
+                $embung->tahun_pembangunan,
+                $embung->tahun_op_terakhir,
+                $embung->kondisi ?: '-',
+                $embung->status_fungsi ?: '-',
+                ucfirst((string) ($embung->status_publikasi ?? 'draft')),
+                $embung->latitude,
+                $embung->longitude,
+                $embung->keterangan ?: '-',
+            ]], null, "A{$rowIndex}");
+            $rowIndex++;
+        }
+
+        $worksheet->getStyle('A1:T1')->getFont()->setBold(true);
+        foreach (range('A', 'T') as $column) {
+            $worksheet->getColumnDimension($column)->setAutoSize(true);
+        }
+
+        return response()->streamDownload(
+            static function () use ($spreadsheet): void {
+                (new Xlsx($spreadsheet))->save('php://output');
+            },
+            $filename,
+            ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'],
+        );
     }
 
     /**

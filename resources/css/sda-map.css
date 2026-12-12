@@ -1,3 +1,5 @@
+@import 'leaflet/dist/leaflet.css';
+
 .sda-map-frame {
     position: relative;
     height: 400px;
@@ -43,7 +45,7 @@
 }
 
 .sda-map-button {
-    min-height: 38px;
+    min-height: 44px;
     padding: 8px 12px;
     border: 1px solid rgba(19, 42, 57, 0.12);
     border-radius: 12px;
@@ -248,12 +250,12 @@
     }
 
     .sda-map-button {
-        min-height: 36px;
+        min-height: 44px;
         padding: 7px 10px;
         font-size: 0.76rem;
     }
 
     .sda-map-fullscreen {
-        width: 36px;
+        width: 44px;
     }
 }

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminMonitoringController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\BendunganController;
 use App\Http\Controllers\DaerahIrigasiController;
@@ -30,7 +31,8 @@ Route::get('/status-pengaduan', [PublicController::class, 'statusPengaduan'])->n
 Route::post('/status-pengaduan/cek', [PublicController::class, 'checkTicket'])
     ->middleware('throttle:cek-tiket-pengaduan')
     ->name('public.status-pengaduan.check');
-Route::get('/status-pengaduan/{pengaduanBencana}', [PublicController::class, 'showTicket'])
+Route::get('/status-pengaduan/{kodeTiket}', [PublicController::class, 'showTicket'])
+    ->middleware('throttle:cek-tiket-pengaduan')
     ->name('public.status-pengaduan.show');
 Route::get('/pengaduan-bencana/cetak-bukti', [PengaduanBencanaController::class, 'printPublic'])
     ->middleware('signed')
@@ -45,6 +47,9 @@ Route::middleware('auth')->group(function (): void {
         ->name('maps.geocode');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/dashboard/chart-data', [DashboardController::class, 'conditionSummary'])->name('dashboard.chart-data');
+    Route::get('/pengelola/pemantauan', [AdminMonitoringController::class, 'index'])
+        ->middleware('role:admin')
+        ->name('admin.monitoring.index');
     Route::patch('/pengelola/{module}/{record}/publication-status', [PublicationStatusController::class, 'update'])
         ->name('admin.publication-status.update');
     Route::get('/permintaan-data', [PermintaanDataController::class, 'index'])->name('permintaan-data.index');
@@ -89,6 +94,7 @@ Route::middleware('auth')->group(function (): void {
     Route::get('daerah-irigasi/{id}/export', [DaerahIrigasiController::class, 'export'])->name('daerah-irigasi.export');
 
     Route::get('embung/print-all', [EmbungController::class, 'printAll'])->name('embung.print-all');
+    Route::get('embung/export-all', [EmbungController::class, 'exportAll'])->name('embung.export-all');
     Route::get('embung/{id}/print', [EmbungController::class, 'print'])->name('embung.print');
     Route::get('embung/{id}/export', [EmbungController::class, 'export'])->name('embung.export');
 

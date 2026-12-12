@@ -10,8 +10,8 @@
     $quarterTotals = $realisasi->quarter_totals;
 @endphp
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-    <h4 class="mb-0">Detail Realisasi</h4>
-    <div class="d-flex gap-2">
+    <h1 class="admin-page-title mb-0">Detail Realisasi</h1>
+    <div class="d-flex flex-wrap gap-2">
         <a href="{{ route('realisasi.edit', $realisasi) }}" class="btn btn-warning btn-sm"><i class="fas fa-edit me-1"></i>Edit</a>
         <a href="{{ route('realisasi.print', $realisasi) }}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm"><i class="fas fa-print me-1"></i>Cetak</a>
         <a href="{{ route('realisasi.index') }}" class="btn btn-outline-secondary btn-sm">Kembali</a>
@@ -25,7 +25,7 @@
 <div class="card border-0 shadow-sm">
     <div class="card-body">
         <table class="table table-borderless">
-            <tr><th style="width: 30%">Sub Kegiatan</th><td>{{ $realisasi->subKegiatan?->nama_sub_kegiatan ?? '-' }}</td></tr>
+            <tr><th style="width: 30%">Paket Pekerjaan</th><td>{{ $realisasi->subKegiatan?->nama_sub_kegiatan ?? '-' }}</td></tr>
             <tr><th>Tahun Realisasi</th><td>{{ $realisasi->tahun }}</td></tr>
             <tr><th>Realisasi Fisik</th><td>{{ number_format($realisasi->realisasi_fisik_persen, 2, ',', '.') }}%</td></tr>
             <tr><th>Anggaran</th><td>{{ \App\Models\RealisasiFisikKeuangan::formatRupiah((float) $realisasi->anggaran_rp) }}</td></tr>

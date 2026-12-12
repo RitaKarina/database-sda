@@ -10,11 +10,11 @@
 @section('content')
 <div class="container-fluid py-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h5 class="fw-bold text-dark mb-0"><i class="fas fa-archway text-primary me-2"></i>{{ $bendungan->nama_bendungan }}</h5>
-        <div>
-            <a href="{{ route('bendungan.edit', $bendungan->id) }}" class="btn btn-warning btn-sm me-1"><i class="fas fa-edit me-1"></i> Edit Data</a>
-            <a href="{{ route('bendungan.print', $bendungan->id) }}" target="_blank" class="btn btn-secondary btn-sm me-1"><i class="fas fa-print me-1"></i> Cetak PDF</a>
-            <a href="{{ route('bendungan.index') }}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i> Kembali</a>
+        <h1 class="admin-page-title fw-bold text-dark mb-0"><i class="fas fa-archway text-primary me-2" aria-hidden="true"></i>{{ $bendungan->nama_bendungan }}</h1>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ route('bendungan.edit', $bendungan->id) }}" class="btn btn-warning btn-sm"><i class="fas fa-edit me-1" aria-hidden="true"></i> Edit Data</a>
+            <a href="{{ route('bendungan.print', $bendungan->id) }}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm"><i class="fas fa-print me-1" aria-hidden="true"></i> Cetak PDF</a>
+            <a href="{{ route('bendungan.index') }}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-1" aria-hidden="true"></i> Kembali</a>
         </div>
     </div>
 
@@ -36,8 +36,8 @@
                         <tr><td class="text-muted" style="width: 40%">Nama Bendungan</td><td>{{ $bendungan->nama_bendungan }}</td></tr>
                         <tr><td class="text-muted">Nama Sungai / DAS</td><td>{{ $bendungan->sungai ?? '-' }}</td></tr>
                         <tr><td class="text-muted">Tahun Mulai Operasi</td><td>{{ $bendungan->tahun_mulai_operasi ?? '-' }}</td></tr>
-                        <tr><td class="text-muted">Kondisi</td><td><span class="badge bg-{{ $bendungan->kondisi === 'Baik' ? 'success' : ($bendungan->kondisi === 'Rusak Ringan' ? 'warning' : 'danger') }}">{{ $bendungan->kondisi }}</span></td></tr>
-                        <tr><td class="text-muted">Status Fungsi</td><td><span class="badge bg-info">{{ $bendungan->status_fungsi }}</span></td></tr>
+                        <tr><td class="text-muted">Kondisi</td><td><span class="badge {{ $bendungan->kondisi === 'Baik' ? 'bg-success' : ($bendungan->kondisi === 'Rusak Ringan' ? 'bg-warning text-dark' : 'bg-danger') }}">{{ $bendungan->kondisi }}</span></td></tr>
+                        <tr><td class="text-muted">Status Fungsi</td><td><span class="badge text-bg-info">{{ $bendungan->status_fungsi }}</span></td></tr>
                         <tr><td class="text-muted">Keterangan</td><td>{{ $bendungan->keterangan ?? '-' }}</td></tr>
                     </table>
                 </div>

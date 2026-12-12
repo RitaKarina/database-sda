@@ -6,6 +6,7 @@
 <div class="container-fluid py-4">
 <x-admin.page-header
     title="Realisasi Fisik & Keuangan"
+    description="Pantau paket pekerjaan dan catat realisasi fisik serta keuangan per tahun."
     :add-url="route('realisasi.create')"
     add-label="Tambah Data"
 />
@@ -37,7 +38,7 @@
             <thead class="bg-light align-middle">
                 <tr>
                     <th>No</th>
-                    <th>Sub Kegiatan</th>
+                    <th>Paket Pekerjaan</th>
                     <th>Anggaran</th>
                     <th>Realisasi Fisik</th>
                     <th>TW 1</th>
@@ -54,10 +55,10 @@
             <tbody>
                 @forelse ($realisasiList as $index => $item)
                     <tr>
-                        <td>{{ $index + 1 }}</td>
+                        <td>{{ $realisasiList->firstItem() + $index }}</td>
                         <td>
                             @if ($item->subKegiatan)
-                                <a href="{{ route('sub-kegiatan.show', $item->subKegiatan) }}" class="text-primary text-decoration-none fw-semibold">
+                                <a href="{{ route('paket-pekerjaan.show', $item->subKegiatan) }}" class="text-primary text-decoration-none fw-semibold">
                                     {{ $item->subKegiatan->nama_sub_kegiatan }}
                                 </a>
                                 <div class="text-muted small">
@@ -81,8 +82,9 @@
                                 :view-url="route('realisasi.show', $item)"
                                 :edit-url="route('realisasi.edit', $item)"
                                 :print-url="route('realisasi.print', $item)"
+                                :export-url="route('realisasi.export', $item)"
                                 :delete-url="route('realisasi.destroy', $item)"
-                                delete-confirm="Yakin ingin menghapus data ini?"
+                                delete-confirm="Apakah Anda yakin ingin menghapus data ini?"
                             />
                         </td>
                     </tr>
@@ -93,5 +95,10 @@
         </table>
     </div>
 </x-admin.table-card>
+@if ($realisasiList->hasPages())
+    <div class="d-flex justify-content-end mt-3">
+        {{ $realisasiList->links() }}
+    </div>
+@endif
 </div>
 @endsection

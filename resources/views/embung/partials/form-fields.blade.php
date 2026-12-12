@@ -21,11 +21,12 @@
 
 <div class="card border-0 shadow-sm mb-4">
     <div class="card-body">
-        <h5 class="text-primary fw-bold mb-3"><i class="bi bi-info-circle-fill me-2"></i>Informasi Utama</h5>
+        <h5 class="text-primary fw-bold mb-3"><i class="fas fa-circle-info me-2"></i>Informasi Utama</h5>
         <div class="row g-3">
             <div class="col-md-6">
                 <label for="nama_embung" class="form-label fw-semibold">Nama Embung <span class="text-danger">*</span></label>
                 <input type="text" name="nama_embung" id="nama_embung" class="form-control" value="{{ old('nama_embung', $embung?->nama_embung) }}" maxlength="255" required>
+                @error('nama_embung')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
             </div>
             <div class="col-md-6">
                 <label for="daerah_irigasi_id" class="form-label fw-semibold">Nama D.I</label>
@@ -37,6 +38,7 @@
                         </option>
                     @endforeach
                 </select>
+                @error('daerah_irigasi_id')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
             </div>
             <div class="col-md-4">
                 <label for="tahun_perencanaan" class="form-label fw-semibold">Riwayat Perencanaan (Tahun)</label>
@@ -46,14 +48,17 @@
                         <option value="{{ $year }}" {{ (string) old('tahun_perencanaan', $embung?->tahun_perencanaan) === (string) $year ? 'selected' : '' }}>{{ $year }}</option>
                     @endfor
                 </select>
+                @error('tahun_perencanaan')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
             </div>
             <div class="col-md-4">
                 <label for="tipe_konstruksi" class="form-label fw-semibold">Tipe Konstruksi</label>
                 <input type="text" name="tipe_konstruksi" id="tipe_konstruksi" class="form-control" value="{{ old('tipe_konstruksi', $embung?->tipe_konstruksi) }}" maxlength="255">
+                @error('tipe_konstruksi')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
             </div>
             <div class="col-md-4">
                 <label for="sumber_air" class="form-label fw-semibold">Sumber Air</label>
                 <input type="text" name="sumber_air" id="sumber_air" class="form-control" value="{{ old('sumber_air', $embung?->sumber_air) }}" maxlength="255">
+                @error('sumber_air')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
             </div>
         </div>
     </div>
@@ -61,23 +66,27 @@
 
 <div class="card border-0 shadow-sm mb-4">
     <div class="card-body">
-        <h5 class="text-primary fw-bold mb-3"><i class="bi bi-rulers me-2"></i>Data Teknis Embung</h5>
+        <h5 class="text-primary fw-bold mb-3"><i class="fas fa-ruler-combined me-2"></i>Data Teknis Embung</h5>
         <div class="row g-3">
             <div class="col-md-3">
                 <label for="volume_tampungan" class="form-label fw-semibold">Volume Tampungan (m³)</label>
                 <input type="number" step="0.01" min="0" name="volume_tampungan" id="volume_tampungan" class="form-control" value="{{ old('volume_tampungan', $embung?->volume_tampungan) }}">
+                @error('volume_tampungan')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
             </div>
             <div class="col-md-3">
                 <label for="luas_layanan" class="form-label fw-semibold">Luas Layanan (Ha)</label>
                 <input type="number" step="0.01" min="0" name="luas_layanan" id="luas_layanan" class="form-control" value="{{ old('luas_layanan', $embung?->luas_layanan) }}">
+                @error('luas_layanan')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
             </div>
             <div class="col-md-3">
                 <label for="panjang_saluran_m" class="form-label fw-semibold">Panjang Saluran (m)</label>
                 <input type="number" step="0.01" min="0" name="panjang_saluran_m" id="panjang_saluran_m" class="form-control" value="{{ old('panjang_saluran_m', $embung?->panjang_saluran_m) }}">
+                @error('panjang_saluran_m')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
             </div>
             <div class="col-md-3">
                 <label for="tahun_pembangunan" class="form-label fw-semibold">Tahun Pembangunan</label>
                 <input type="number" min="0" name="tahun_pembangunan" id="tahun_pembangunan" class="form-control" value="{{ old('tahun_pembangunan', $embung?->tahun_pembangunan) }}">
+                @error('tahun_pembangunan')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
             </div>
             <div class="col-md-4">
                 <label for="tahun_op_terakhir" class="form-label fw-semibold">Tahun OP Terakhir</label>
@@ -97,6 +106,7 @@
                         <option value="{{ $condition }}" {{ $selectedCondition === $condition ? 'selected' : '' }}>{{ $condition }}</option>
                     @endforeach
                 </select>
+                @error('kondisi')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
             </div>
             <div class="col-md-4">
                 <label for="status_fungsi" class="form-label fw-semibold">Status Fungsi</label>
@@ -109,6 +119,7 @@
                         <option value="{{ $function }}" {{ $selectedFunction === $function ? 'selected' : '' }}>{{ $function }}</option>
                     @endforeach
                 </select>
+                @error('status_fungsi')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
             </div>
         </div>
     </div>
@@ -116,7 +127,7 @@
 
 <div class="card border-0 shadow-sm mb-4">
     <div class="card-body">
-        <h5 class="text-primary fw-bold mb-3"><i class="bi bi-geo-alt-fill me-2"></i>Wilayah Administrasi</h5>
+        <h5 class="text-primary fw-bold mb-3"><i class="fas fa-location-dot me-2"></i>Wilayah Administrasi</h5>
         <label class="form-label fw-bold d-block">Kabupaten / Kota</label>
         <div class="row g-2 border rounded p-3 bg-light mb-3">
             @foreach ($wilayahNtb as $kabupatenName => $kecamatanList)
@@ -150,6 +161,7 @@
             <div class="col-md-6">
                 <label for="desa" class="form-label fw-semibold">Desa / Kelurahan</label>
                 <input type="text" name="desa" id="desa" class="form-control" value="{{ old('desa', $embung?->desa) }}" maxlength="255">
+                @error('desa')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
             </div>
         </div>
     </div>
@@ -157,15 +169,17 @@
 
 <div class="card border-0 shadow-sm mb-4">
     <div class="card-body">
-        <h5 class="text-primary fw-bold mb-3"><i class="bi bi-map-fill me-2"></i>Peta Lokasi Embung</h5>
+        <h5 class="text-primary fw-bold mb-3"><i class="fas fa-map-location-dot me-2"></i>Peta Lokasi Embung</h5>
         <div class="row g-3 mb-3">
             <div class="col-md-6">
                 <label for="latitude" class="form-label fw-semibold">Latitude</label>
                 <input type="text" name="latitude" id="latitude" class="form-control bg-light" value="{{ old('latitude', $embung?->latitude) }}" readonly>
+                @error('latitude')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
             </div>
             <div class="col-md-6">
                 <label for="longitude" class="form-label fw-semibold">Longitude</label>
                 <input type="text" name="longitude" id="longitude" class="form-control bg-light" value="{{ old('longitude', $embung?->longitude) }}" readonly>
+                @error('longitude')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
             </div>
         </div>
         <x-sda-map
@@ -183,15 +197,16 @@
 
 <div class="card border-0 shadow-sm mb-4">
     <div class="card-body">
-        <h5 class="text-primary fw-bold mb-3"><i class="bi bi-card-text me-2"></i>Keterangan</h5>
+        <h5 class="text-primary fw-bold mb-3"><i class="fas fa-file-lines me-2"></i>Keterangan</h5>
         <label for="keterangan" class="form-label fw-semibold">Keterangan / Catatan</label>
         <textarea name="keterangan" id="keterangan" class="form-control" rows="3">{{ old('keterangan', $embung?->keterangan) }}</textarea>
+                @error('keterangan')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
     </div>
 </div>
 
 <div class="card border-0 shadow-sm mb-4">
     <div class="card-body">
-        <h5 class="text-primary fw-bold mb-3"><i class="bi bi-camera me-2"></i>Dokumentasi Foto</h5>
+        <h5 class="text-primary fw-bold mb-3"><i class="fas fa-camera me-2"></i>Dokumentasi Foto</h5>
         <x-upload-foto :photo-path="$embung?->foto_path" id="foto-embung" />
     </div>
 </div>

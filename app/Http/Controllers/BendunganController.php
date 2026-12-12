@@ -31,7 +31,7 @@ class BendunganController extends Controller
             $query->where('kabupaten_id', $request->kabupaten_id);
         }
 
-        $bendungans = $query->latest()->get();
+        $bendungans = $query->latest()->paginate(10)->withQueryString();
 
         return view('bendungan.index', compact('bendungans', 'kabupatens'));
     }
@@ -188,7 +188,7 @@ class BendunganController extends Controller
             : Rule::exists('kecamatans', 'nama_kecamatan')
                 ->where(fn (Builder $query) => $query->where('kabupaten', $selectedKabupatenName));
 
-        return $request->validate([
+        $validated = $request->validate([
             'nama_bendungan' => 'required|string|max:255',
             'foto' => 'nullable|image|mimes:jpg,jpeg|mimetypes:image/jpeg|max:5120',
             'hapus_foto' => 'nullable|boolean',
@@ -222,5 +222,7 @@ class BendunganController extends Controller
         ]);
 
         unset($validated['foto'], $validated['hapus_foto']);
+
+        return $validated;
     }
 }

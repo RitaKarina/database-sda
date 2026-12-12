@@ -21,6 +21,7 @@
             aria-valuenow="{{ $percentage }}"
             aria-valuemin="0"
             aria-valuemax="100"
+            aria-label="Kelengkapan data {{ $percentage }} persen"
         ></div>
     </div>
 </div>

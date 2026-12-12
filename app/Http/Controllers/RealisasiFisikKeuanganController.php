@@ -25,7 +25,7 @@ class RealisasiFisikKeuanganController extends Controller
             $query->where('tahun', $request->tahun);
         }
 
-        $realisasiList = $query->latest()->get();
+        $realisasiList = $query->latest()->paginate(10)->withQueryString();
 
         $paketQuery = SubKegiatan::query();
         if ($request->filled('tahun')) {
@@ -147,7 +147,7 @@ class RealisasiFisikKeuanganController extends Controller
         $worksheet->fromArray([
             [
                 'No',
-                'Sub Kegiatan',
+                'Paket Pekerjaan',
                 'Anggaran',
                 'Realisasi Fisik',
                 'TW 1',
@@ -219,7 +219,7 @@ class RealisasiFisikKeuanganController extends Controller
             'realisasi_bulanan.*.numeric' => 'Nilai realisasi setiap bulan harus berupa angka.',
             'realisasi_bulanan.*.min' => 'Nilai realisasi setiap bulan tidak boleh negatif.',
         ], [
-            'sub_kegiatan_id' => 'Sub Kegiatan',
+            'sub_kegiatan_id' => 'Paket Pekerjaan',
         ]);
 
         $validator->after(function ($validator) use ($request): void {

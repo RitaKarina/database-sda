@@ -11,7 +11,12 @@
         th, td { border: 1px solid #bbb; padding: 8px; text-align: left; }
         th { width: 30%; background: #f2f2f2; }
         img { max-width: 100%; max-height: 180px; object-fit: contain; margin-bottom: 16px; }
-        @media print { body { margin: 10mm; } }
+        @media print {
+            @page { margin: 12mm; }
+            body { margin: 10mm; }
+            tr, img { page-break-inside: avoid; }
+            td { overflow-wrap: anywhere; }
+        }
     </style>
 </head>
 <body>

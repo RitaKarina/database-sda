@@ -85,9 +85,9 @@ class PengaduanBencanaController extends Controller
             ->with('print_url', URL::temporarySignedRoute(
                 'public.pengaduan-bencana.print',
                 now()->addHour(),
-                [],
+                ['ticket' => $pengaduanBencana->kode_tiket],
             ))
-            ->with('ticket', $pengaduanBencana->id);
+            ->with('ticket', $pengaduanBencana->kode_tiket);
     }
 
     public function index(Request $request): View
@@ -128,9 +128,12 @@ class PengaduanBencanaController extends Controller
 
     public function printPublic(Request $request): View
     {
-        $ticket = (int) $request->session()->get('ticket');
-        abort_if($ticket < 1, 404);
-        $pengaduanBencana = PengaduanBencana::query()->findOrFail($ticket);
+        $ticketCode = strtoupper(trim((string) ($request->query('ticket') ?: $request->session()->get('ticket', ''))));
+        abort_if($ticketCode === '', 404);
+
+        $pengaduanBencana = PengaduanBencana::query()
+            ->where('kode_tiket', $ticketCode)
+            ->firstOrFail();
         $pengaduanBencana->load(['fotos', 'pengamatPengairan', 'tanggapans']);
 
         return view('pengaduan-bencana.print', compact('pengaduanBencana'));

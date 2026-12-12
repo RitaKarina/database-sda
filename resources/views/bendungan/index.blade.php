@@ -10,6 +10,7 @@
 <div class="container-fluid py-4 bendungan-page">
     <x-admin.page-header
         title="Data Bendungan"
+        description="Daftar bendungan beserta kabupaten, kondisi, dan status publikasi."
         :print-url="route('bendungan.print-all', request()->only(['search', 'kabupaten_id']))"
         :add-url="route('bendungan.create')"
     />
@@ -17,7 +18,7 @@
     @if(session('success'))
         <div class="alert alert-success alert-dismissible fade show" role="alert">
             {{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
         </div>
     @endif
 
@@ -25,11 +26,11 @@
         <x-slot:header>
             <form action="{{ route('bendungan.index') }}" method="GET" class="row g-2">
                 <div class="col-12 col-md-5">
-                    <label for="bendungan-search" class="visually-hidden">Cari nama bendungan</label>
+                    <label for="bendungan-search" class="form-label fw-semibold">Cari nama bendungan</label>
                     <input type="text" id="bendungan-search" name="search" class="form-control" placeholder="Cari nama bendungan..." value="{{ request('search') }}">
                 </div>
                 <div class="col-12 col-md-4">
-                    <label for="bendungan-kabupaten" class="visually-hidden">Filter kabupaten</label>
+                    <label for="bendungan-kabupaten" class="form-label fw-semibold">Filter kabupaten</label>
                     <select id="bendungan-kabupaten" name="kabupaten_id" class="form-select">
                         <option value="">-- Semua Kabupaten --</option>
                         @foreach($kabupatens as $kabupaten)
@@ -44,13 +45,13 @@
                         <i class="fas fa-search me-1"></i> Cari
                     </button>
                     <a href="{{ route('bendungan.index') }}" class="btn btn-outline-secondary px-3 rounded-3" title="Reset Filter" aria-label="Reset Filter">
-                        <i class="fas fa-undo"></i>
+                        <i class="fas fa-undo me-1" aria-hidden="true"></i> Reset
                     </a>
                 </div>
             </form>
         </x-slot:header>
             <table class="table table-hover align-middle text-center mb-0 bendungan-table">
-                <thead class="bg-white text-center align-middle">
+                <thead class="bg-light text-center align-middle">
                     <tr>
                         <th width="50" class="py-3">No</th>
                         <th class="py-3">Nama Bendungan</th>
@@ -68,7 +69,7 @@
                 <tbody>
                     @forelse($bendungans as $key => $item)
                         <tr>
-                            <td class="text-center">{{ $key + 1 }}</td>
+                            <td class="text-center">{{ $bendungans->firstItem() + $key }}</td>
                             <td>
                                 <a href="{{ route('bendungan.show', $item->id) }}" class="text-primary text-decoration-none fw-semibold">
                                     {{ $item->nama_bendungan }}
@@ -130,11 +131,11 @@
                 </tbody>
             </table>
     </x-admin.table-card>
-</div>
 
-<style>
-    .bendungan-page .bendungan-table {
-        min-width: 1200px;
-    }
-</style>
+    @if ($bendungans->hasPages())
+        <div class="d-flex justify-content-end mt-3">
+            {{ $bendungans->links() }}
+        </div>
+    @endif
+</div>
 @endsection

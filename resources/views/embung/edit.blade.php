@@ -21,7 +21,7 @@
                     <li>{{ $error }}</li>
                 @endforeach
             </ul>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
         </div>
     @endif
 
@@ -31,7 +31,7 @@
         @include('embung.partials.form-fields')
         <div class="d-flex justify-content-end gap-2 mb-5">
             <a href="{{ route('embung.index') }}" class="btn btn-outline-secondary">Batal</a>
-            <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check2-circle me-1"></i>Simpan Perubahan</button>
+            <button type="submit" class="btn btn-primary px-4"><i class="fas fa-circle-check me-1"></i>Simpan Perubahan</button>
         </div>
     </form>
 </div>

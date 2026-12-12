@@ -10,7 +10,10 @@ class PengaduanBencana extends Model
 {
     public const STATUSES = ['diterima', 'diverifikasi', 'diproses', 'selesai'];
 
+    private const TICKET_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
     protected $fillable = [
+        'kode_tiket',
         'nama_pelapor',
         'kontak_pelapor',
         'kabupaten',
@@ -27,6 +30,31 @@ class PengaduanBencana extends Model
         'nama_pengamat',
         'no_hp_pengamat',
     ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (PengaduanBencana $pengaduan): void {
+            if (! is_string($pengaduan->kode_tiket) || trim($pengaduan->kode_tiket) === '') {
+                $pengaduan->kode_tiket = self::generateUniqueKodeTiket();
+            }
+        });
+    }
+
+    public static function generateUniqueKodeTiket(): string
+    {
+        $alphabet = self::TICKET_ALPHABET;
+        $maxIndex = strlen($alphabet) - 1;
+
+        do {
+            $randomPart = '';
+            for ($i = 0; $i < 8; $i++) {
+                $randomPart .= $alphabet[random_int(0, $maxIndex)];
+            }
+            $code = 'ADU-'.$randomPart;
+        } while (self::query()->where('kode_tiket', $code)->exists());
+
+        return $code;
+    }
 
     protected function casts(): array
     {

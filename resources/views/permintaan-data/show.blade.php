@@ -47,7 +47,7 @@
                                         <div>{{ $permintaanData->lampiran_nama_asli }}</div>
                                         <div class="small text-secondary mb-2">{{ number_format($permintaanData->lampiran_ukuran / 1024 / 1024, 2) }} MB</div>
                                         <a href="{{ route('permintaan-data.download', $permintaanData) }}" class="btn btn-sm btn-outline-primary">
-                                            <i class="bi bi-download me-1" aria-hidden="true"></i>Unduh Lampiran
+                                            <i class="fas fa-download me-1" aria-hidden="true"></i>Unduh Lampiran
                                         </a>
                                     @else
                                         -
@@ -87,7 +87,7 @@
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="btn btn-sm btn-outline-danger" title="Hapus" aria-label="Hapus permintaan data">
-                            <i class="bi bi-trash" aria-hidden="true"></i>
+                            <i class="fas fa-trash" aria-hidden="true"></i>
                         </button>
                     </form>
                 </div>

@@ -24,7 +24,11 @@ class DaerahIrigasiController extends Controller
             $query->where('nama_di', 'like', '%'.$request->search.'%');
         }
 
-        $daerahIrigasi = $query->latest()->paginate(10);
+        if ($request->filled('status_publikasi') && in_array($request->input('status_publikasi'), ['publik', 'draft'], true)) {
+            $query->where('status_publikasi', $request->input('status_publikasi'));
+        }
+
+        $daerahIrigasi = $query->latest()->paginate(10)->withQueryString();
 
         return view('daerah-irigasi.index', compact('daerahIrigasi'));
     }
@@ -56,12 +60,10 @@ class DaerahIrigasiController extends Controller
             'luas_fungsional_irigasi_teknis' => 'nullable|numeric|min:0|max:9999999999.99',
             'luas_fungsional_irigasi_non_teknis' => 'nullable|numeric|min:0|max:9999999999.99',
             'sumber_dana_penanganan' => 'nullable|string|max:255',
-            'ip' => 'nullable|numeric',
-            'iksi' => 'nullable|numeric',
+            'ip' => 'nullable|numeric|between:0,400',
+            'iksi' => 'nullable|numeric|between:0,100',
             'iksi_riwayat' => 'nullable|array:'.$allowedIksiYears,
             'iksi_riwayat.*' => 'nullable|numeric|between:0,100',
-            'ip_riwayat' => 'nullable|array',
-            'ip_riwayat.*' => 'nullable|numeric|between:0,400',
             'ip_riwayat' => 'nullable|array',
             'ip_riwayat.*' => 'nullable|numeric|between:0,400',
             'tahun_dokumen_perencanaan' => 'nullable|string|max:255',
@@ -214,8 +216,8 @@ class DaerahIrigasiController extends Controller
             'luas_fungsional_irigasi_teknis' => 'nullable|numeric|min:0|max:9999999999.99',
             'luas_fungsional_irigasi_non_teknis' => 'nullable|numeric|min:0|max:9999999999.99',
             'sumber_dana_penanganan' => 'nullable|string|max:255',
-            'ip' => 'nullable|numeric',
-            'iksi' => 'nullable|numeric',
+            'ip' => 'nullable|numeric|between:0,400',
+            'iksi' => 'nullable|numeric|between:0,100',
             'iksi_riwayat' => 'nullable|array:'.$allowedIksiYears,
             'iksi_riwayat.*' => 'nullable|numeric|between:0,100',
             'tahun_dokumen_perencanaan' => 'nullable|string|max:255',

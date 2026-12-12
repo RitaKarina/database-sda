@@ -40,7 +40,7 @@ class PerencanaanController extends Controller
             $query->where('sumber_dana', $request->sumber_dana);
         }
 
-        $perencanaans = $query->latest()->paginate(10);
+        $perencanaans = $query->latest()->paginate(10)->withQueryString();
 
         return view('perencanaan.index', compact('perencanaans'));
     }
@@ -186,7 +186,7 @@ class PerencanaanController extends Controller
         $validated = $request->validate([
             'usulan_kegiatan' => 'required|string|max:255',
             'sumber_dana' => ['nullable', 'string', Rule::in(Perencanaan::SUMBER_DANA_OPTIONS)],
-            'tahun_perencanaan' => 'required|integer',
+            'tahun_perencanaan' => 'required|integer|between:1900,2100',
             'status_ded' => 'required|string|max:255',
             'status_rc' => 'required|string|max:255',
             'dokumen_ded' => 'nullable|file|mimes:pdf|mimetypes:application/pdf|max:51200',
